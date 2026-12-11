@@ -3,6 +3,6 @@ window.REFUGIO = {
   url: 'https://ucbalwnjcwjulipqeynq.supabase.co',
   key: 'sb_publishable_ZPhiNo2JRReFgbSPk90DhQ_kKBBOcRu',
   bucket: 'refugio',
-  hotmartMes: '',   // enlace de pago mensual de Hotmart (falta)
-  hotmartAnio: ''   // enlace de pago anual de Hotmart (falta)
+  hotmartMes: 'https://pay.hotmart.com/D108909123T?off=kfp26jlx',   // plan mensual 2 USD (sin precio fundador)
+  hotmartAnio: 'https://pay.hotmart.com/D108909123T?off=p7oats02&offDiscount=FUNDADORANUAL'   // plan anual con precio fundador (quitar offDiscount el 7 ene 2027)
 };
