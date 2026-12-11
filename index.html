@@ -54,8 +54,11 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   <h1>Refugio <em>Diario</em></h1>
   <p class="sub">Un lugar de calma y fe para cada día.</p>
 
+  <!-- 0. Abriendo (si ya entró antes, no se muestra el formulario) -->
+  <p class="nota" id="v-cargando" style="font-size:15px;margin:0 0 24px">Abriendo tu refugio…</p>
+
   <!-- 1. Correo -->
-  <section class="tarjeta" id="v-correo">
+  <section class="tarjeta" id="v-correo" hidden>
     <div class="aviso" id="aviso" hidden></div>
     <h2>Entra con tu correo</h2>
     <p>Usa el mismo correo con el que te suscribiste. Te enviaremos un código para entrar, sin contraseñas.</p>
@@ -99,7 +102,13 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   const ENTRADA_NUEVA = /access_token=|[?&]code=/.test(location.hash + location.search);
   const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const $ = id => document.getElementById(id);
-  const ver = v => ['v-correo','v-codigo','v-estado'].forEach(x => $(x).hidden = x !== v);
+  const ver = v => ['v-cargando','v-correo','v-codigo','v-estado'].forEach(x => $(x).hidden = x !== v);
+  // ¿Ya entró antes en este teléfono? Si no, el formulario sale de una vez.
+  let YA_ENTRO = false;
+  try { YA_ENTRO = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) {}
+  // Entrada directa: sesión guardada y sin avisos pendientes. La app vuelve a revisar acceso y dispositivo al abrir.
+  const DIRECTO = YA_ENTRO && !ENTRADA_NUEVA && !location.search;
+  if (!YA_ENTRO && !ENTRADA_NUEVA) ver('v-correo');
   let correo = '';
   const DISP = localStorage.getItem('refugio-dispositivo') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
   localStorage.setItem('refugio-dispositivo', DISP);
@@ -139,6 +148,12 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   async function seguir() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { ver('v-correo'); return; }
+    if (DIRECTO && !seguir.nueva) {
+      const sw = await registrarSW();
+      if (sw) await darToken(sw, session.access_token);
+      location.replace('/app/');
+      return;
+    }
     let estado = 'activo';
     if (navigator.onLine) {
       const { data, error } = await sb.rpc('mi_estado');
