@@ -23,7 +23,8 @@ main{position:relative;min-height:100%;display:flex;flex-direction:column;justif
 .marca{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:auto;padding-top:calc(8px + env(safe-area-inset-top))}
 .marca img{width:44px;height:44px;border-radius:50%;background:#fff}
 .marca span{font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.4)}
-.saludo{font-family:'Shadows Into Light Two',cursive;color:var(--dorado);font-size:24px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.saludo{align-self:flex-start;font-family:'Shadows Into Light Two',cursive;color:#F6DDA6;font-size:26px;line-height:1.2;padding:4px 16px 6px;border-radius:999px;background:rgba(18,63,75,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.volver{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;margin:-4px 0 10px;color:var(--pet);font:700 14px Montserrat,sans-serif;cursor:pointer}
 h1{font-family:'Playfair Display',serif;font-weight:600;font-size:42px;line-height:1.05;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);margin:4px 0 8px}
 h1 em{font-style:italic;font-weight:500;color:#F3D9C9}
 .sub{color:#F5E8DA;font-size:15px;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.5);margin-bottom:20px}
@@ -63,6 +64,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 
   <!-- 2. Código -->
   <section class="tarjeta" id="v-codigo" hidden>
+    <button class="volver" data-volver>← Volver</button>
     <h2>Revisa tu correo</h2>
     <p>Te enviamos un correo a <b id="t-correo"></b>. Toca el enlace del correo para entrar, o escribe aquí el código si viene uno. Si no lo ves, mira en «Spam» o «Promociones».</p>
     <label for="codigo">Código</label>
@@ -74,6 +76,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 
   <!-- 3. Sin acceso -->
   <section class="tarjeta" id="v-estado" hidden>
+    <button class="volver" data-volver>← Volver</button>
     <h2 id="e-titulo"></h2>
     <p id="e-texto"></p>
     <a class="btn" id="e-mes" target="_blank" rel="noopener">2 USD al mes</a>
@@ -162,6 +165,11 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     seguir();
   };
   $('b-otro').onclick = () => ver('v-correo');
+  document.querySelectorAll('[data-volver]').forEach(b => b.onclick = async () => {
+    if (!$('v-estado').hidden) await sb.auth.signOut();
+    $('m-correo').textContent = ''; $('m-codigo').textContent = ''; $('codigo').value = '';
+    ver('v-correo'); $('correo').focus();
+  });
   $('b-salir').onclick = async () => { await sb.auth.signOut(); ver('v-correo'); };
   $('correo').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-enviar').click(); });
   $('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-entrar').click(); });
