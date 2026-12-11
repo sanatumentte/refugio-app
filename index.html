@@ -170,8 +170,9 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     $('b-enviar').disabled = true; $('m-correo').textContent = '';
     const { error } = await sb.auth.signInWithOtp({ email: correo, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
     $('b-enviar').disabled = false;
+    if (error && error.status === 429) { $('t-correo').textContent = correo; ver('v-codigo'); $('m-codigo').textContent = 'Ya te enviamos un código hace un momento: usa ese. Si no te llegó, espera un minuto y pide otro.'; $('codigo').focus(); return; }
     if (error) { $('m-correo').textContent = 'No pudimos enviar el código. Espera un minuto e intenta otra vez.'; return; }
-    $('t-correo').textContent = correo; ver('v-codigo'); $('codigo').focus();
+    $('m-codigo').textContent = ''; $('t-correo').textContent = correo; ver('v-codigo'); $('codigo').focus();
   };
   $('b-entrar').onclick = async () => {
     const token = $('codigo').value.replace(/\D/g, '');
