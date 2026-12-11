@@ -26,8 +26,49 @@
       const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
       if (sw) sw.postMessage({ tipo: 'salir' });
       location.replace('/?estado=' + data);
+      return;
+    }
+    // Máximo 2 dispositivos y volver a entrar cada 30 días
+    const disp = localStorage.getItem('refugio-dispositivo') || '';
+    const { data: dv } = await sb.rpc('revisar_dispositivo', { d: disp });
+    if (dv && dv !== 'ok') {
+      const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+      if (sw) sw.postMessage({ tipo: 'salir' });
+      await sb.auth.signOut({ scope: 'local' });
+      location.replace('/?aviso=' + dv);
+      return;
+    }
+    if (!window.__refugioNombre) {
+      const { data: n } = await sb.rpc('mi_nombre');
+      window.__refugioNombre = (n || '').split(' ')[0];
+      window.__refugioCorreo = session.user.email || '';
+      marcar();
     }
   }
+
+  /* Cuenta personal: «Refugio de …» en el inicio y «Escuchando como …» en el reproductor */
+  const css = document.createElement('style');
+  css.textContent = '.rd-cuenta{display:block;font:600 11px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:4px;text-shadow:0 1px 4px rgba(0,0,0,.45)}' +
+    '.rd-escucha{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font:500 11px Montserrat,sans-serif;color:rgba(255,253,247,.55);z-index:2;pointer-events:none}';
+  document.head.appendChild(css);
+  function oculto(c) { const [u, d] = c.split('@'); return u ? u.slice(0, 3) + '…@' + (d || '') : ''; }
+  function marcar() {
+    const nom = window.__refugioNombre, cor = window.__refugioCorreo;
+    if (!nom && !cor) return;
+    document.querySelectorAll('.hi:not([data-rd])').forEach(el => {
+      el.setAttribute('data-rd', '1');
+      const s = document.createElement('span'); s.className = 'rd-cuenta';
+      s.textContent = 'Refugio de ' + (nom ? nom.charAt(0).toUpperCase() + nom.slice(1) : oculto(cor));
+      el.appendChild(s);
+    });
+    document.querySelectorAll('.playerwrap:not([data-rd])').forEach(el => {
+      el.setAttribute('data-rd', '1');
+      const s = document.createElement('div'); s.className = 'rd-escucha';
+      s.textContent = 'Escuchando como ' + oculto(cor);
+      el.appendChild(s);
+    });
+  }
+  new MutationObserver(marcar).observe(document.documentElement, { childList: true, subtree: true });
   revisar();
   window.addEventListener('online', revisar);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); });

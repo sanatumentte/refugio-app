@@ -40,6 +40,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 .btn2{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border:1.5px solid var(--pet);border-radius:14px;background:transparent;color:var(--pet);font:700 15px Montserrat,sans-serif;margin-top:10px;cursor:pointer;text-decoration:none}
 .link{background:none;border:0;color:var(--terra);font:600 14px Montserrat,sans-serif;margin-top:14px;cursor:pointer;width:100%}
 .nuevo{margin-top:18px;padding-top:16px;border-top:1px solid var(--linea);text-align:center}.nuevo span{font-size:14px;color:var(--suave)}.nuevo .btn2{margin-top:8px;border-color:var(--terra);color:var(--terra)}
+.aviso{background:#D7E7E5;color:#123F4B;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:14px}
 .msg{font-size:14px;color:var(--terra);margin-top:10px;min-height:1em}
 .nota{font-size:12px;color:#E9DCCF;text-align:center;margin-top:16px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 [hidden]{display:none!important}
@@ -55,6 +56,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 
   <!-- 1. Correo -->
   <section class="tarjeta" id="v-correo">
+    <div class="aviso" id="aviso" hidden></div>
     <h2>Entra con tu correo</h2>
     <p>Usa el mismo correo con el que te suscribiste. Te enviaremos un correo para entrar, sin contraseñas.</p>
     <label for="correo">Tu correo</label>
@@ -94,10 +96,19 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 <script>
 (function(){
   const C = window.REFUGIO;
+  const ENTRADA_NUEVA = /access_token=|[?&]code=/.test(location.hash + location.search);
   const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const $ = id => document.getElementById(id);
   const ver = v => ['v-correo','v-codigo','v-estado'].forEach(x => $(x).hidden = x !== v);
   let correo = '';
+  const DISP = localStorage.getItem('refugio-dispositivo') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
+  localStorage.setItem('refugio-dispositivo', DISP);
+  const AVISOS = {
+    otro_dispositivo: 'Tu cuenta se abrió en otro dispositivo. Refugio Diario se puede usar en 2 dispositivos a la vez. Para volver aquí, entra de nuevo con tu correo.',
+    vencio: 'Por tu seguridad, cada 30 días te pedimos entrar de nuevo con tu correo.'
+  };
+  function avisar(k) { const a = $('aviso'); a.textContent = AVISOS[k] || ''; a.hidden = !AVISOS[k]; }
+  const q = new URLSearchParams(location.search).get('aviso'); if (q) avisar(q);
 
   const TEXTOS = {
     nuevo: ['Aún no tienes acceso', 'Este correo todavía no tiene Refugio Diario. Empieza con tu primera semana gratis y recorre el Camino a tu ritmo.'],
@@ -135,6 +146,11 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
       estado = data;
     }
     if (estado === 'activo') {
+      if (navigator.onLine) {
+        if (ENTRADA_NUEVA || seguir.nueva) await sb.rpc('registrar_dispositivo', { d: DISP });
+        const { data: dv } = await sb.rpc('revisar_dispositivo', { d: DISP });
+        if (dv && dv !== 'ok') { await sb.auth.signOut(); avisar(dv); ver('v-correo'); return; }
+      }
       const sw = await registrarSW();
       if (sw) await darToken(sw, session.access_token);
       location.replace('/app/');
@@ -164,7 +180,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     const { error } = await sb.auth.verifyOtp({ email: correo, token, type: 'email' });
     $('b-entrar').disabled = false;
     if (error) { $('m-codigo').textContent = 'Ese código no funcionó o ya venció. Pide uno nuevo.'; return; }
-    seguir();
+    seguir.nueva = true; avisar(''); seguir();
   };
   $('b-gratis').href = C.hotmartMes || '#';
   $('b-otro').onclick = () => ver('v-correo');
