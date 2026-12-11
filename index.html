@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Refugio Diario</title>
+<meta name="theme-color" content="#165A6C">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icono-192.png">
+<link rel="apple-touch-icon" href="/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600;700&family=Shadows+Into+Light+Two&display=swap">
+<style>
+:root{--fondo:#F5E8DA;--tarjeta:#FFFDF7;--pet:#165A6C;--terra:#A2543F;--dorado:#DABB81;--texto:#3A2A22;--suave:#6E5A4E;--linea:#D9BFA9;--mano:#B5785C}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Montserrat,system-ui,sans-serif;color:var(--texto);background:#123F4B;-webkit-user-select:none;user-select:none}
+.foto{position:fixed;inset:0;background:url(/app/img/paisaje-entrada.jpg) center/cover;animation:acerca 24s ease-in-out infinite alternate}
+.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,63,75,.15) 0%,rgba(18,63,75,.35) 40%,rgba(13,11,10,.78) 100%)}
+@keyframes acerca{to{transform:scale(1.08)}}
+main{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 20px calc(28px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:auto;padding-top:calc(8px + env(safe-area-inset-top))}
+.marca img{width:44px;height:44px;border-radius:50%;background:#fff}
+.marca span{font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.saludo{font-family:'Shadows Into Light Two',cursive;color:var(--dorado);font-size:24px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+h1{font-family:'Playfair Display',serif;font-weight:600;font-size:42px;line-height:1.05;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);margin:4px 0 8px}
+h1 em{font-style:italic;font-weight:500;color:#F3D9C9}
+.sub{color:#F5E8DA;font-size:15px;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.5);margin-bottom:20px}
+.tarjeta{background:var(--tarjeta);border-radius:22px;padding:22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.tarjeta h2{font-family:'Playfair Display',serif;font-weight:600;font-size:24px;margin-bottom:6px}
+.tarjeta p{color:var(--suave);font-size:15px;line-height:1.5;margin-bottom:16px}
+label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin-bottom:6px}
+input{width:100%;height:52px;border:1.5px solid var(--linea);border-radius:14px;padding:0 16px;font:500 16px Montserrat,sans-serif;color:var(--texto);background:#fff;-webkit-user-select:text;user-select:text}
+input:focus{outline:none;border-color:var(--pet)}
+input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:0;border-radius:14px;background:var(--pet);color:#fff;font:700 16px Montserrat,sans-serif;margin-top:14px;cursor:pointer;text-decoration:none}
+.btn[disabled]{opacity:.6}
+.btn2{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border:1.5px solid var(--pet);border-radius:14px;background:transparent;color:var(--pet);font:700 15px Montserrat,sans-serif;margin-top:10px;cursor:pointer;text-decoration:none}
+.link{background:none;border:0;color:var(--terra);font:600 14px Montserrat,sans-serif;margin-top:14px;cursor:pointer;width:100%}
+.msg{font-size:14px;color:var(--terra);margin-top:10px;min-height:1em}
+.nota{font-size:12px;color:#E9DCCF;text-align:center;margin-top:16px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="foto"></div>
+<main>
+  <div class="marca"><img src="/app/img/logo-isotipo.png" alt=""><span>Sana tu Mentte</span></div>
+  <div class="saludo">Bienvenida, bienvenido</div>
+  <h1>Refugio <em>Diario</em></h1>
+  <p class="sub">Un lugar de calma y fe para cada día.</p>
+
+  <!-- 1. Correo -->
+  <section class="tarjeta" id="v-correo">
+    <h2>Entra con tu correo</h2>
+    <p>Usa el mismo correo con el que te suscribiste. Te enviaremos un correo para entrar, sin contraseñas.</p>
+    <label for="correo">Tu correo</label>
+    <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+    <button class="btn" id="b-enviar">Enviarme el correo para entrar</button>
+    <div class="msg" id="m-correo"></div>
+  </section>
+
+  <!-- 2. Código -->
+  <section class="tarjeta" id="v-codigo" hidden>
+    <h2>Revisa tu correo</h2>
+    <p>Te enviamos un correo a <b id="t-correo"></b>. Toca el enlace del correo para entrar, o escribe aquí el código si viene uno. Si no lo ves, mira en «Spam» o «Promociones».</p>
+    <label for="codigo">Código</label>
+    <input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
+    <button class="btn" id="b-entrar">Entrar</button>
+    <button class="link" id="b-otro">Usar otro correo</button>
+    <div class="msg" id="m-codigo"></div>
+  </section>
+
+  <!-- 3. Sin acceso -->
+  <section class="tarjeta" id="v-estado" hidden>
+    <h2 id="e-titulo"></h2>
+    <p id="e-texto"></p>
+    <a class="btn" id="e-mes" target="_blank" rel="noopener">2 USD al mes</a>
+    <a class="btn2" id="e-anio" target="_blank" rel="noopener">12 USD al año</a>
+    <button class="link" id="b-salir">Entrar con otro correo</button>
+  </section>
+
+  <p class="nota">© Sana tu Mentte · Camila Salazar · Bienestar y fe, no terapia.</p>
+</main>
+
+<script src="/config.js"></script>
+<script src="/vendor/supabase.js"></script>
+<script>
+(function(){
+  const C = window.REFUGIO;
+  const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
+  const $ = id => document.getElementById(id);
+  const ver = v => ['v-correo','v-codigo','v-estado'].forEach(x => $(x).hidden = x !== v);
+  let correo = '';
+
+  const TEXTOS = {
+    nuevo: ['Aún no tienes acceso', 'Este correo todavía no tiene Refugio Diario. Empieza con tu primera semana gratis y recorre el Camino a tu ritmo.'],
+    vencido: ['Te estábamos esperando', 'Tu suscripción terminó. Lo que guardaste sigue aquí. Si quieres volver a tu refugio, puedes seguir por 2 USD al mes o 12 USD al año.'],
+    regalo_terminado: ['Gracias por caminar este tiempo', 'Tu acceso de regalo terminó junto con tu proceso. Gracias por caminar este tiempo. Si quieres seguir con tu refugio, puedes quedarte por 2 USD al mes o 12 USD al año.']
+  };
+
+  // Protección básica
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    const k = (e.key||'').toLowerCase(), c = e.ctrlKey||e.metaKey;
+    if (k==='f12' || (c&&e.shiftKey&&['i','j','c'].includes(k)) || (c&&['u','s'].includes(k))) e.preventDefault();
+  }, true);
+
+  async function registrarSW() {
+    if (!('serviceWorker' in navigator)) return null;
+    await navigator.serviceWorker.register('/sw.js');
+    const reg = await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 3000); });
+    }
+    return reg.active;
+  }
+  function darToken(sw, t) {
+    return new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = r; sw.postMessage({ tipo: 'token', token: t }, [ch.port2]); setTimeout(r, 1500); });
+  }
+
+  async function seguir() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { ver('v-correo'); return; }
+    let estado = 'activo';
+    if (navigator.onLine) {
+      const { data, error } = await sb.rpc('mi_estado');
+      if (error) { $('m-correo').textContent = 'No pudimos revisar tu acceso. Intenta de nuevo.'; ver('v-correo'); return; }
+      estado = data;
+    }
+    if (estado === 'activo') {
+      const sw = await registrarSW();
+      if (sw) await darToken(sw, session.access_token);
+      location.replace('/app/');
+      return;
+    }
+    const [t, x] = TEXTOS[estado] || TEXTOS.nuevo;
+    $('e-titulo').textContent = t; $('e-texto').textContent = x;
+    $('e-mes').href = C.hotmartMes || '#'; $('e-anio').href = C.hotmartAnio || '#';
+    $('e-mes').textContent = estado === 'nuevo' ? 'Empezar mi semana gratis' : '2 USD al mes';
+    $('e-anio').hidden = estado === 'nuevo';
+    ver('v-estado');
+  }
+
+  $('b-enviar').onclick = async () => {
+    correo = $('correo').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { $('m-correo').textContent = 'Revisa tu correo, parece que le falta algo.'; return; }
+    $('b-enviar').disabled = true; $('m-correo').textContent = '';
+    const { error } = await sb.auth.signInWithOtp({ email: correo, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
+    $('b-enviar').disabled = false;
+    if (error) { $('m-correo').textContent = 'No pudimos enviar el código. Espera un minuto e intenta otra vez.'; return; }
+    $('t-correo').textContent = correo; ver('v-codigo'); $('codigo').focus();
+  };
+  $('b-entrar').onclick = async () => {
+    const token = $('codigo').value.replace(/\D/g, '');
+    if (token.length < 6) { $('m-codigo').textContent = 'El código tiene 6 números.'; return; }
+    $('b-entrar').disabled = true;
+    const { error } = await sb.auth.verifyOtp({ email: correo, token, type: 'email' });
+    $('b-entrar').disabled = false;
+    if (error) { $('m-codigo').textContent = 'Ese código no funcionó o ya venció. Pide uno nuevo.'; return; }
+    seguir();
+  };
+  $('b-otro').onclick = () => ver('v-correo');
+  $('b-salir').onclick = async () => { await sb.auth.signOut(); ver('v-correo'); };
+  $('correo').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-enviar').click(); });
+  $('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-entrar').click(); });
+
+  seguir();
+})();
+</script>
+</body>
+</html>

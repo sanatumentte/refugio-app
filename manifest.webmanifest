@@ -1,0 +1,15 @@
+{
+  "name": "Refugio Diario",
+  "short_name": "Refugio",
+  "description": "Un lugar de calma y fe para cada día. Sana tu Mentte.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5E8DA",
+  "theme_color": "#165A6C",
+  "lang": "es",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
