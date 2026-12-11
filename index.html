@@ -58,10 +58,10 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   <section class="tarjeta" id="v-correo">
     <div class="aviso" id="aviso" hidden></div>
     <h2>Entra con tu correo</h2>
-    <p>Usa el mismo correo con el que te suscribiste. Te enviaremos un correo para entrar, sin contraseñas.</p>
+    <p>Usa el mismo correo con el que te suscribiste. Te enviaremos un código para entrar, sin contraseñas.</p>
     <label for="correo">Tu correo</label>
     <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
-    <button class="btn" id="b-enviar">Enviarme el correo para entrar</button>
+    <button class="btn" id="b-enviar">Enviarme el código</button>
     <div class="msg" id="m-correo"></div>
     <div class="nuevo"><span>¿Primera vez en Refugio Diario?</span><a class="btn2" id="b-gratis" target="_blank" rel="noopener">Empezar mi semana gratis</a></div>
   </section>
@@ -70,7 +70,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   <section class="tarjeta" id="v-codigo" hidden>
     <button class="volver" data-volver>← Volver</button>
     <h2>Revisa tu correo</h2>
-    <p>Te enviamos un correo a <b id="t-correo"></b>. Toca el enlace del correo para entrar, o escribe aquí el código si viene uno. Si no lo ves, mira en «Spam» o «Promociones».</p>
+    <p>Te enviamos un código de 6 números a <b id="t-correo"></b>. Escríbelo aquí. Si no lo ves, mira en «Spam» o «Promociones».</p>
     <label for="codigo">Código</label>
     <input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
     <button class="btn" id="b-entrar">Entrar</button>
