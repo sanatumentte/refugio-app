@@ -13,9 +13,16 @@
     if (ev === 'SIGNED_OUT') location.replace('/');
   });
 
+  let luego = 0;
   async function revisar() {
-    const { data: { session } } = await sb.auth.getSession();
+    // Nunca sacar a nadie de un audio: se revisa cuando termine.
+    if (window._sonando && window._sonando()) { clearTimeout(luego); luego = setTimeout(revisar, 60000); return; }
+    const { data: { session }, error: fallo } = await sb.auth.getSession();
     if (!session) {
+      // Al prender la pantalla el internet puede tardar: si la sesión sigue guardada, se espera.
+      let guardada = false;
+      try { guardada = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) {}
+      if (fallo || guardada) { clearTimeout(luego); luego = setTimeout(revisar, 15000); return; }
       if (navigator.onLine) location.replace('/');
       return;
     }
@@ -72,6 +79,19 @@
   revisar();
   window.addEventListener('online', revisar);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); });
+
+  /* Si el teléfono tenía abierta una versión vieja, se actualiza sola al volver (solo en Hoy y sin audio) */
+  let mirada = Date.now();
+  async function version() {
+    if (document.hidden || !navigator.onLine || !window.__refugioV || Date.now() - mirada < 600000) return;
+    mirada = Date.now();
+    try {
+      const m = /v:(\d+)/.exec((await (await fetch('/app/semana1.js')).text()).slice(0, 200));
+      const libre = V.screen === 'inicio' && !V.sheet && !(window._sonando && window._sonando());
+      if (m && m[1] !== window.__refugioV && libre) location.reload();
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', version);
 
   /* Favoritos (estrella) guardados en la cuenta */
   window.RefugioFavoritos = {
