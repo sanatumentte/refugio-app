@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El Camino al Refugio</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Alguien que te quiere guardó algo para ti.">
+<link rel="icon" href="/icono-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Quicksand:wght@500;600;700&family=Dancing+Script:wght@600&family=Playfair+Display:ital,wght@0,600;1,600&family=Montserrat:wght@500;600;700&family=Shadows+Into+Light+Two&family=Lora:ital,wght@1,500&display=swap">
+<style>
+:root{color-scheme:light;--oro:#E9B949;--tinta:#2F2A24;--crema:#FFFCF4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#8C9A6B;color:var(--tinta);font:600 16px/1.45 Quicksand,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+h1,button,.tt{font-family:Fredoka,Quicksand,sans-serif;font-weight:600}
+h1,p{margin:0;text-wrap:balance}
+button{font-size:17px;color:var(--tinta);border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+img{-webkit-user-drag:none;pointer-events:none}
+#juego{position:fixed;inset:0;margin:auto;max-width:520px;overflow:hidden;background:#EDE4CF}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+.pant{position:absolute;inset:0;padding:20px 24px 26px;display:flex;flex-direction:column;align-items:center;gap:14px;overflow-y:auto;background:url(img/valle.jpg) center/cover}
+.pant>*{flex-shrink:0}
+.hoja{width:100%;max-width:400px;padding:18px;border-radius:24px;background:rgba(255,252,244,.88);text-align:center}
+.oro{width:100%;max-width:360px;min-height:56px;padding:0 24px;border-radius:28px;background:var(--oro);font-size:18px;box-shadow:0 6px 14px rgba(60,45,15,.22)}
+.oro:active{transform:translateY(2px)}
+.nota{padding:7px 16px;border-radius:16px;background:rgba(255,252,244,.88);font-size:14px}
+.pant>.hueco{flex:1}
+#portada h1{font-size:31px;line-height:1.1;margin:6px 0 10px}
+.mano{font:600 36px/1.1 "Dancing Script",cursive;color:#7A4426}
+.todos{width:112%;max-width:470px;display:flex;justify-content:center;align-items:flex-end}
+.todos img{width:21%;margin:0 -.6%;height:clamp(96px,18vh,150px);object-fit:contain;object-position:bottom;animation:flota 3.4s ease-in-out infinite}
+.todos img:nth-child(2n){animation-delay:-1.7s}
+@keyframes flota{50%{transform:translateY(-7px)}}
+#elegir h1{font-size:26px;line-height:1.15}
+.dos{display:flex;gap:14px;width:100%;max-width:360px}
+.dos button{flex:1;padding:8px 0 10px;border-radius:24px;background:rgba(255,252,244,.82)}
+.dos img{display:block;width:100%;height:clamp(120px,27vh,210px);object-fit:contain}
+.dos .si{background:#FFF3CC;box-shadow:0 0 0 4px var(--oro)}
+.fila{display:flex;width:100%;max-width:380px;padding:8px;border-radius:22px;background:rgba(255,252,244,.88)}
+.fila button{flex:1;padding:4px 0;border-radius:16px}
+.fila img{display:block;width:100%;height:68px;object-fit:contain}
+.fila .si{background:#F2CF72}
+.nom{padding:4px 22px;border-radius:18px;background:var(--crema);font-size:20px}
+.arriba{position:absolute;top:12px;left:12px;right:12px;display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;pointer-events:none}
+.arriba button{pointer-events:auto}
+.red{width:44px;height:44px;padding:0;border-radius:50%;background:rgba(255,252,244,.9);display:grid;place-items:center}
+.red svg{width:22px;height:22px}
+.tit{padding:7px 8px;border-radius:18px;background:rgba(255,252,244,.9);text-align:center;line-height:1.25}
+.tit b{display:block;font:600 17px/1.2 Fredoka,sans-serif}
+.tit span{font-size:14px;font-weight:700;color:#75560A}
+.pistas{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;padding:8px 16px;border-radius:18px;background:rgba(255,252,244,.94);font-size:15px;text-align:center;transition:opacity .3s;opacity:0;pointer-events:none}
+.pistas.ver{opacity:1}
+.mandos{position:absolute;left:16px;right:16px;bottom:22px;display:flex;align-items:flex-end;gap:12px;pointer-events:none}
+.mandos button{pointer-events:auto;touch-action:none;width:74px;height:74px;padding:0;border-radius:50%;background:rgba(255,252,244,.9);display:grid;place-items:center;box-shadow:0 4px 10px rgba(50,45,15,.25)}
+.mandos svg{width:34px;height:34px}
+.mandos #salta{margin-left:auto;width:96px;height:96px;background:var(--oro);font-size:18px}
+.mandos .ap{transform:scale(.92);filter:brightness(.94)}
+.velo{position:absolute;inset:0;display:grid;place-items:center;padding:60px 24px 24px;background:rgba(50,48,30,.34);animation:entra .25s}
+@keyframes entra{from{opacity:0}}
+.carta{position:relative;width:100%;max-width:340px;padding:46px 22px 22px;border-radius:24px;background:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 14px 34px rgba(40,35,10,.28)}
+.carta>img{position:absolute;top:-66px;width:88px;height:112px;object-fit:contain;animation:flota 3s ease-in-out infinite}
+.carta small{font-size:14px;font-weight:700;color:#6A6A4E}
+.carta h2{margin:-8px 0 0;font:600 28px/1.15 Fredoka,sans-serif;color:#B4472A;text-wrap:balance}
+.carta p{font-size:21px;line-height:1.35}
+.carta p.ch{font-size:16px;line-height:1.45}
+.carta .oro{width:auto;min-height:50px;padding:0 34px;margin-top:4px}
+.piedras{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.piedras span{padding:5px 12px;border-radius:14px;background:#5C5864;color:#fff;font-size:14px}
+#insignia{background:linear-gradient(rgba(48,50,32,.78),rgba(48,50,32,.78)),var(--foto,url(img/valle.jpg)) center/cover;color:#fff;justify-content:safe center;text-align:center;gap:18px}
+.otra{min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:4px}
+.meda{display:grid;place-items:center;border-radius:50%;background:#F2BF48;border:5px solid #FFE7A6;color:#5A3C05}
+.meda.g{width:150px;height:150px;box-shadow:0 0 46px rgba(255,205,90,.7);animation:gira .9s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gira{from{transform:scale(.2) rotateY(180deg)}}
+.meda.g svg{width:78px;height:78px}
+#insignia h1{font-size:31px;line-height:1.12}
+.tres{display:flex;gap:18px;font-size:14px}
+.tres .meda{width:58px;height:58px;border-width:3px;margin:0 auto 5px}
+.tres .meda svg{width:32px;height:32px}
+.tres .no{background:rgba(255,255,255,.18);border:3px dashed rgba(255,255,255,.6)}
+#cofre{background:linear-gradient(rgba(20,22,52,.34),rgba(20,22,52,.1) 45%,rgba(30,26,30,.3)),url(img/cumbre.jpg) center/cover}
+.chip{align-self:flex-start;display:flex;align-items:center;gap:7px;min-height:44px;border-radius:22px;font-family:inherit}
+#cofre{gap:10px;padding-top:12px;overflow-x:hidden}
+#cofre.tiembla,#cofre.abierto{overflow:hidden}
+#cpon{transition:opacity .3s}
+.tiembla #cpon{opacity:0;pointer-events:none}
+.dicho{text-align:center;color:#fff;text-shadow:0 2px 10px rgba(20,20,50,.65);max-width:330px}
+.dicho h1{font-size:29px;line-height:1.15;margin-bottom:8px}
+.dicho p{font-size:17px}
+.caja{position:relative;width:min(94%,350px,42vh);aspect-ratio:836/727;perspective:900px;animation:flota 4.5s ease-in-out infinite}
+.abierto .caja{animation:none}
+.caja img{display:block;width:100%}
+.aura{position:absolute;inset:-34% -22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,130,.95),rgba(255,206,100,.35) 55%,rgba(255,206,100,0));opacity:.35;animation:respira 3s ease-in-out infinite}
+@keyframes respira{50%{transform:scale(1.07)}}
+.p1 .aura{opacity:.5}.p2 .aura{opacity:.68}.p3 .aura{opacity:.85}.abierto .aura{opacity:1}
+.rayos{position:absolute;left:50%;bottom:52%;width:340%;aspect-ratio:1;margin-left:-170%;margin-bottom:-170%;border-radius:50%;opacity:0;transform:scale(.3);transition:opacity .9s,transform 1.4s ease-out;pointer-events:none;
+ background:repeating-conic-gradient(from 4deg,rgba(255,232,160,.55) 0 5deg,rgba(255,232,160,0) 9deg 17deg,rgba(255,232,160,.3) 21deg 23deg,rgba(255,232,160,0) 27deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 92%);mask:radial-gradient(closest-side,#000 10%,transparent 92%)}
+.abierto .rayos{opacity:1;transform:none}
+.tapa,.forro{position:absolute;left:0;top:0;width:100%;height:41.4%;transform-origin:50% 100%;backface-visibility:hidden}
+.tapa{transition:transform .5s ease-in}
+.forro{left:4.5%;width:91%;border:7px solid #D9A63A;border-image:linear-gradient(160deg,#FFE9A0,#C88C22 45%,#FFDF85 70%,#9C6A16) 1;background:radial-gradient(90% 120% at 50% 100%,#FFF3C4,#F3C558 45%,#A86C1C);transform:rotateX(90deg);transition:transform .55s .45s cubic-bezier(.2,1.5,.5,1)}
+.forro{box-shadow:inset 0 0 26px rgba(110,62,8,.55)}
+.abierto .tapa{transform:rotateX(90deg)}
+.abierto .forro{transform:rotateX(-16deg)}
+.base{position:absolute;left:0;bottom:0;width:100%;z-index:3}
+.p1 .base,.p1 .tapa{filter:brightness(1.05)}.p2 .base,.p2 .tapa{filter:brightness(1.12)}.p3 .base,.p3 .tapa{filter:brightness(1.2)}
+.raya{position:absolute;left:4%;right:4%;top:40.4%;height:3%;border-radius:9px;z-index:4;background:#FFF6CF;box-shadow:0 0 12px 4px #FFDF80,0 0 34px 10px rgba(255,205,90,.9);opacity:0;transition:opacity .5s}
+.p1 .raya{opacity:.3}.p2 .raya{opacity:.6}.p3 .raya{opacity:1}.abierto .raya{opacity:.75}
+.huecos span{position:absolute;top:61.4%;width:12.4%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;color:#5A3C05;transform:translate(-50%,-50%);z-index:4}
+.huecos span:nth-child(1){left:30.3%}.huecos span:nth-child(2){left:50%}.huecos span:nth-child(3){left:69.6%}
+.huecos .si{background:radial-gradient(circle at 35% 28%,#FFF0B4,#F2BF48 60%,#D4952A);box-shadow:0 0 18px 5px rgba(255,220,120,.95);animation:encaja .35s}
+.huecos svg{width:72%}
+@keyframes encaja{40%{transform:translate(-50%,-50%) scale(1.4)}}
+.tiembla .caja{animation:tiembla .16s linear infinite}
+@keyframes tiembla{25%{transform:translate(-3px,1px) rotate(-.8deg)}75%{transform:translate(3px,-1px) rotate(.8deg)}}
+.tele{position:absolute;left:50%;bottom:6%;width:44%;aspect-ratio:390/800;margin-left:-22%;z-index:2;border:4px solid #123F4B;border-radius:20px;overflow:hidden;background:#F5E8DA;box-shadow:0 0 34px 8px rgba(255,226,150,.95);visibility:hidden;transform:translateY(30%) scale(.8)}
+.sube .tele{visibility:visible;transform:translateY(-34%);transition:transform 1.5s cubic-bezier(.2,.9,.3,1)}
+.tele img:last-child{position:absolute;bottom:0}
+.dicho{transition:opacity .4s}.abierto .dicho,.abierto .chip{z-index:5}.sube .dicho,.sube .chip{opacity:0}
+.brillos{position:absolute;left:50%;top:42%;z-index:5}
+.brillos i{position:absolute;border-radius:50%;background:#FFE9A8;box-shadow:0 0 10px #FFD465;animation:vuela 2.1s ease-out both}
+@keyframes vuela{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
+.pie{width:100%;max-width:360px;min-height:112px;display:grid;grid-template-columns:74px 1fr 74px;align-items:end;justify-items:center}
+.pie>img{width:74px;height:104px;object-fit:contain;animation:flota 3.2s ease-in-out infinite}
+.centro{display:flex;flex-direction:column;align-items:center;gap:8px}
+#cmeda{width:72px;height:72px;padding:0;border-width:3px;position:relative;z-index:2;box-shadow:0 0 22px rgba(255,215,110,.8)}
+#cmeda svg{width:40px;height:40px}
+#cfalta{padding:4px 12px;border-radius:12px;background:rgba(44,34,30,.78);color:#fff;font-size:15px;text-align:center}
+.abierto #cfalta{visibility:hidden}
+#regalo{background:#F5E8DA;padding:0;overflow:hidden;display:block;color:#3A2A22;font-family:Montserrat,system-ui,sans-serif;transform-origin:0 0}
+.casa{position:absolute;inset:0;overflow:hidden;transition:filter .7s}
+.casa img{display:block;width:100%}
+.casa img:last-child{position:absolute;bottom:0}
+.lista .casa{filter:blur(5px) brightness(.8)}
+.capa{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:64px 18px 24px;opacity:0;visibility:hidden}
+.lista .capa{opacity:1;visibility:visible;transition:opacity .5s}
+.tarj{position:relative;flex-shrink:0;width:100%;max-width:360px;padding:58px 22px 22px;border-radius:26px;border:5px solid rgba(218,187,129,.75);background-clip:padding-box;background-color:#FFFBF1;text-align:center;box-shadow:0 20px 50px rgba(58,42,34,.4)}
+.lista .tarj{animation:sale .7s cubic-bezier(.2,1.2,.4,1)}
+@keyframes sale{from{transform:translateY(60px) scale(.94);opacity:0}}
+.tarj .cara{position:absolute;left:50%;top:-52px;width:100px;height:100px;margin-left:-50px;border-radius:50%;border:4px solid #DABB81;object-fit:cover}
+.tarj .kk{display:block;font:400 22px/1.25 "Shadows Into Light Two",cursive;color:#B5785C;overflow-wrap:anywhere}
+.tarj h2{font:600 28px/1.18 "Playfair Display",serif;color:#165A6C;margin:6px 0 12px;text-wrap:balance;overflow-wrap:anywhere}
+.tarj h2 em{color:#B0735A}
+.tarj p{font-size:16px;font-weight:500;line-height:1.5;color:#3A2A22;text-wrap:pretty;overflow-wrap:anywhere}
+.tarj .cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:18px;padding:0 18px;border-radius:18px;background:#165A6C;box-shadow:0 5px 0 #0D3B47;color:#FFFDF7;font:700 17px Montserrat,sans-serif;text-decoration:none}
+.tarj .cta:focus-visible{outline:3px solid #B0735A;outline-offset:3px}
+#regalo .otra{flex-shrink:0;margin-top:12px;color:#fff;font:600 15px Montserrat,sans-serif;text-shadow:0 1px 6px rgba(20,20,40,.9)}
+/* La carta: un sobre que se abre y una hoja de letra grande que se colorea al bajar */
+.fondo{position:absolute;inset:0;background:url(img/rio.jpg) center/cover}
+#rsobre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:24px;overflow:hidden;text-align:center;animation:entra .6s;transition:opacity .6s}
+#rsobre.fuera{opacity:0;pointer-events:none}
+#rsobre .fondo::after,#rleo .fondo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,250,240,.82),rgba(255,250,240,.2) 62%,rgba(255,250,240,.5))}
+#rsobre>*:not(.fondo,.polvo){position:relative}
+#rsobre h2{margin:0;max-width:350px;font:600 31px/1.18 "Playfair Display",serif;color:#0F4655;text-wrap:balance;overflow-wrap:anywhere;transition:opacity .4s}
+#rsobre h2 em{color:#A2543F}
+.polvo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.polvo i{position:absolute;bottom:-12px;border-radius:50%;background:radial-gradient(#FFF3C4,#E9B949 55%,transparent 72%);animation:polvo linear infinite}
+@keyframes polvo{0%{transform:none;opacity:0}15%,75%{opacity:.8}100%{transform:translate(24px,-105vh);opacity:0}}
+#rabre{--w:min(80vw,330px);position:relative;width:var(--w);height:calc(var(--w)*.68);padding:0;perspective:1100px;filter:drop-shadow(0 18px 22px rgba(20,50,55,.38))}
+#rabre>*{position:absolute;display:block}
+#rabre svg{width:100%;height:100%;display:block}
+.sa{inset:0;border-radius:10px;background:#0D3B47}
+.sh{left:6%;right:6%;top:6%;height:88%;padding:9% 10%;border-radius:6px;background:#FFFBF1;border-top:5px solid #DABB81;transition:transform .8s cubic-bezier(.4,0,.2,1) .45s;text-align:left;font:600 22px/1.1 "Dancing Script",cursive;color:#165A6C;overflow:hidden}
+.sh::after{content:"";display:block;height:70px;margin-top:12px;background:repeating-linear-gradient(#DCD0BC 0 2px,transparent 2px 15px)}
+.sf{inset:0;border-radius:10px;overflow:hidden}
+.st{left:0;top:0;width:100%;height:60%;transform-origin:50% 0;transition:transform .6s ease}
+.ss{left:50%;top:59%;width:100px;height:100px;margin:-54px 0 0 -50px;padding:6px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#FBE7A6,#E0AF45 48%,#B17C22);box-shadow:0 4px 9px rgba(10,35,40,.5);display:grid;place-items:center;animation:late 1.9s ease-in-out infinite;transition:opacity .3s,transform .35s}
+#rabre .ss{display:grid}.ss img{display:block;width:100%;height:100%;border-radius:50%}
+@keyframes late{50%{transform:scale(1.08)}}
+#rpista{font:600 15px Montserrat,sans-serif;color:#0F4655;background:rgba(255,252,244,.9);padding:10px 18px;border-radius:20px;transition:opacity .3s}
+.abre .st{transform:rotateX(180deg);z-index:0}
+.abre .sa{z-index:0}.abre .sh{z-index:1;transform:translateY(-58%)}.abre .sf{z-index:2}
+.abre .ss{opacity:0;transform:scale(1.8);animation:none}
+.abre #rpista,.abre h2{opacity:0}
+#rleo{position:absolute;inset:0;animation:entra .7s}
+#rleo .baja{scrollbar-width:none;position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:54px 16px 40px;display:flex;flex-direction:column;align-items:center}
+.baja>*{flex-shrink:0}
+.papel{position:relative;width:100%;max-width:440px;padding:56px 24px 34px;border-radius:8px;background:#FFFBF1;border-top:6px solid #DABB81;box-shadow:0 18px 40px rgba(20,50,55,.26)}
+.papel .ss{left:50%;top:-44px;margin:0 0 0 -42px;width:84px;height:84px;padding:5px;position:absolute;animation:none}
+.papel h2{margin:0 0 22px;font:600 clamp(38px,10.5vw,46px)/1.12 "Dancing Script",cursive;color:#165A6C;overflow-wrap:anywhere}
+.papel p{margin:0 0 32px;font:italic 500 clamp(23px,6.2vw,28px)/1.8 Lora,Georgia,serif}
+.w{color:#BDB5A8;transition:color .9s ease;overflow-wrap:anywhere}
+.w.si{color:var(--c)}
+.w.k{font:600 1.34em/1 "Dancing Script",cursive}
+.papel p.fin{text-align:center;line-height:1.35;margin:44px 0 30px}
+.papel p.fin .w{font:600 clamp(36px,9.6vw,44px)/1.3 "Dancing Script",cursive}
+#rfoto{margin:6px auto 34px;width:fit-content;max-width:100%;padding:10px 10px 30px;background:#fff;border-radius:4px;box-shadow:0 12px 26px rgba(20,50,55,.24);transform:rotate(-1.5deg)}
+#rfoto img{display:block;max-width:100%;max-height:56vh;border-radius:2px}
+.papel .rde{margin:0;text-align:right;font:600 30px/1.25 "Dancing Script",cursive;color:#165A6C;overflow-wrap:anywhere}
+.baja .cta{display:flex;align-items:center;justify-content:center;width:100%;max-width:360px;min-height:56px;margin-top:20px;padding:0 18px;border-radius:18px;background:#165A6C;box-shadow:0 5px 0 #0D3B47;color:#FFFDF7;font:700 17px Montserrat,sans-serif;text-decoration:none}
+#regalo .baja .otra{color:#0F3D49;text-shadow:none;margin-top:18px;min-height:44px;padding:0 20px;border-radius:22px;background:rgba(255,252,244,.88);text-decoration:none}
+#rmas{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:10px 18px;border-radius:22px;background:rgba(18,63,75,.93);color:#FFFDF7;font:600 14px Montserrat,sans-serif;pointer-events:none;transition:opacity .5s;animation:rebota 1.6s ease-in-out infinite}
+#rmas.ya{opacity:0}
+@keyframes rebota{50%{transform:translate(-50%,6px)}}
+/* El acceso: el correo es la llave del año */
+#racceso{opacity:1;visibility:visible;background:linear-gradient(rgba(255,250,240,.55),rgba(255,250,240,.1)),url(img/rio.jpg) center/cover;animation:entra .5s}
+#racceso label{display:block;font-size:16px;font-weight:500;line-height:1.5}
+#rmail{width:100%;min-height:54px;margin-top:14px;padding:0 16px;border:2px solid #DABB81;border-radius:16px;background:#fff;color:#3A2A22;font:600 17px Montserrat,sans-serif;text-align:center;-webkit-user-select:text;user-select:text}
+#rmail:focus{outline:3px solid rgba(22,90,108,.35);border-color:#165A6C}
+#rmal{color:#A2543F;font-size:15px!important;font-weight:600!important;margin-top:8px}#rmal:empty{display:none}
+.dir{display:flex;flex-direction:column;gap:10px;padding:14px 10px 10px;border:2px solid #DABB81;border-radius:16px;background:#fff}
+.dir b{font:700 17px/1.3 Montserrat,sans-serif;color:#165A6C;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.dir button{min-height:46px;padding:0 14px;border-radius:12px;background:#DABB81;color:#3A2A22;font:700 15px Montserrat,sans-serif}
+.tarj ol{margin:16px 0 0;padding-left:24px;text-align:left;font-size:15.500px;font-weight:500;line-height:1.5}.tarj li{padding:3px 0 3px 4px}.tarj li::marker{color:#A2543F;font-weight:700}
+.cambia{margin-top:14px;min-height:44px;font:600 15px Montserrat,sans-serif;color:#165A6C;text-decoration:underline;text-underline-offset:3px}
+/* Con las animaciones del equipo apagadas se quita el movimiento de adorno, pero el cofre se abre y la app sale igual */
+@media(prefers-reduced-motion:reduce){*:not(#cofre *,#regalo *){animation:none!important;transition:none!important}.caja,.pie>img{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="juego">
+ <canvas id="c" aria-label="El juego"></canvas>
+
+ <div id="hud" hidden>
+  <div class="arriba">
+   <button class="red" id="casa" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7M6 10v10h12V10"/></svg></button>
+   <div class="tit"><b id="tit">El Valle del Cansancio</b><span id="cuenta">0 de 5 destellos</span></div>
+   <button class="red" id="son" aria-label="Quitar la música" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path id="raya" d="M3 3l18 18" hidden/></svg></button>
+  </div>
+  <div class="pistas" id="pista" role="status"></div>
+  <div class="mandos">
+   <button id="izq" aria-label="Caminar a la izquierda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <button id="der" aria-label="Caminar a la derecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+   <button id="salta">Saltar</button>
+  </div>
+ </div>
+
+ <div class="velo" id="velo" hidden><div class="carta" role="dialog" aria-modal="true" aria-labelledby="ctxt">
+  <img src="img/lumi.webp" alt="Lumi">
+  <small id="carr"></small><h2 id="cgr"></h2><p id="ctxt"></p><div class="piedras" id="cpie"></div>
+  <button class="oro" id="cbtn">Seguir</button>
+ </div></div>
+
+ <section class="pant" id="portada">
+  <img src="img/sello.webp" alt="Sana tu Mentte" width="66" height="65">
+  <div class="hoja"><span>Un regalo</span><div class="mano" id="pnom">Para ti</div><h1>El Camino al Refugio</h1><p>Recorre 3 lugares, gana 3 insignias y abre el cofre. Alguien que te quiere guardó algo para ti adentro.</p></div>
+  <div class="hueco"></div>
+  <div class="todos" id="todos"></div>
+  <button class="oro" id="empezar">Empezar el camino</button>
+  <div class="nota">Mejor con sonido</div>
+ </section>
+
+ <section class="pant" id="elegir" hidden>
+  <div class="hoja"><h1>¿Quién hará el camino?</h1><p>Elige el personaje que más se parece a ti.</p></div>
+  <div class="hueco"></div>
+  <div class="dos" id="dos"></div>
+  <span class="tt nom" id="nom"></span>
+  <div class="fila" id="fila"></div>
+  <div class="hueco"></div>
+  <button class="oro" id="caminar"></button>
+  <button class="nota" id="directo">Para revisar: ir al cofre</button>
+ </section>
+
+ <section class="pant" id="insignia" hidden>
+  <div class="meda g" id="meda"></div>
+  <h1 id="ganaste"></h1>
+  <p id="gtxt"></p>
+  <div class="tres" id="tres"></div>
+  <button class="oro" id="sigue"></button>
+  <button class="otra" id="otra">Volver a jugar este nivel</button>
+ </section>
+
+ <section class="pant" id="cofre" hidden>
+  <button class="nota chip" id="cson"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Caja de música</span></button>
+  <div class="dicho" role="status"><h1 id="ctit"></h1><p id="csub"></p></div>
+  <div class="hueco"></div>
+  <div class="caja"><div class="rayos"></div><div class="aura"></div><div class="forro"></div><img class="tapa" src="img/cofre-tapa.webp" alt="">
+   <div class="tele" id="tele" aria-hidden="true"><img src="img/app-inicio.webp" alt=""><img src="img/app-barra.webp" alt=""></div>
+   <img class="base" src="img/cofre-base.webp" alt="Cofre petróleo y dorado con tres lugares para las insignias"><div class="raya"></div>
+   <div class="huecos" id="huecos"><span></span><span></span><span></span></div><div class="brillos" id="brillos"></div></div>
+  <div class="hueco"></div>
+  <div class="pie"><img id="cper" alt=""><div class="centro"><button class="meda" id="cmeda" aria-label="Poner la insignia en el cofre"></button><span id="cfalta"></span></div><img src="img/lumi.webp" alt=""></div>
+  <button class="oro" id="cpon"></button>
+ </section>
+
+ <section class="pant" id="regalo" hidden>
+  <div class="casa"><img src="img/app-inicio.webp" alt="Inicio de la aplicación Refugio Diario, con Camila Salazar Ramírez"><img src="img/app-barra.webp" alt=""></div>
+  <div class="capa" id="rcapa">
+   <div class="tarj" id="thola"><img class="cara" src="img/camila.webp" alt="Camila Salazar Ramírez"><span class="kk" id="rpara"></span><h2>Qué alegría que <em>estés aquí</em></h2><p id="rquien"></p><button class="cta" id="rleer">Hay algo más para ti</button></div>
+  </div>
+  <div id="rsobre" hidden><div class="fondo"></div><div class="polvo" id="rpolvo" aria-hidden="true"></div>
+   <h2 id="rdejo"></h2>
+   <button id="rabre" aria-label="Abrir la carta"><span class="sa"></span><span class="sh" id="rhoja"></span>
+    <span class="sf"><svg viewBox="0 0 340 231" preserveAspectRatio="none" aria-hidden="true"><path fill="#1B6577" d="M0 0 170 128 0 231z"/><path fill="#1B6577" d="M340 0 170 128l170 103z"/><path fill="#237386" stroke="#DABB81" stroke-width="1.600" d="M0 231 150 112q20-14 40 0l150 119z"/></svg></span>
+    <span class="st"><svg viewBox="0 0 340 139" preserveAspectRatio="none" aria-hidden="true"><path fill="#165A6C" stroke="#DABB81" stroke-width="1.600" d="M1 1h338L188 130q-18 14-36 0z"/></svg></span><span class="ss"><img src="img/sello-carta.webp" alt=""></span></button>
+   <span id="rpista">Toca el sello para abrirla</span></div>
+  <div id="rleo" hidden><div class="fondo"></div>
+   <div class="baja" id="rbaja" tabindex="0"><article class="papel"><span class="ss"><img src="img/sello-carta.webp" alt=""></span><h2 id="rnom"></h2><div id="rcarta"></div><figure id="rfoto" hidden><img alt="Foto de quien te dio este regalo"></figure><p class="rde" id="rde"></p></article>
+    <button class="cta" id="rrecibir">Recibir mi regalo</button>
+   <button class="otra" id="rotra">Volver a jugar</button></div>
+   <div id="rmas">Desliza para seguir leyendo <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div></div>
+  <div class="capa" id="racceso" hidden>
+   <form class="tarj" id="rform" novalidate><img class="cara" src="img/camila.webp" alt=""><span class="kk">Tu regalo está listo</span><h2>Un año de <em>Refugio Diario</em></h2>
+    <label for="rmail">Escribe el correo con el que vas a entrar. Tu año queda guardado en él.</label>
+    <input id="rmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Tu correo" aria-describedby="rmal"><p id="rmal" role="alert"></p>
+    <button class="cta">Activar mi año</button></form>
+   <div class="tarj" id="rya" hidden><img class="cara" src="img/camila.webp" alt=""><span class="kk">Todo listo</span><h2>Este es <em>tu acceso</em></h2>
+    <div class="dir"><b id="rdir"></b><button id="rcopia">Copiar mi correo</button></div>
+    <ol><li>Copia tu correo.</li><li>Entra a Refugio Diario y pégalo.</li><li>Te llega un código a ese correo. Escríbelo, y ya estás adentro.</li></ol>
+    <a class="cta" id="rabrir" target="_blank" rel="noopener">Entrar a mi Refugio</a><button class="cambia" id="rcambia">Cambiar el correo</button></div>
+  </div>
+ </section>
+</main>
+<script src="musica.js"></script>
+<script src="niveles.js"></script>
+<script src="pincel.js"></script>
+<script src="final.js"></script>
+<script src="motor.js"></script>
+</body>
+</html>
