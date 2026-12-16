@@ -213,5 +213,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   seguir();
 })();
 </script>
+<script>/* Al pegar el código se quitan los espacios que traen las casillas del correo */
+(function(){var c=document.getElementById("codigo");if(!c)return;c.addEventListener("paste",function(e){var t=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);if(!t)return;e.preventDefault();c.value=t;c.dispatchEvent(new Event("input",{bubbles:true}))})})();</script>
 </body>
 </html>

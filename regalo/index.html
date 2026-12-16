@@ -328,5 +328,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script src="pincel.js"></script>
 <script src="final.js"></script>
 <script src="motor.js"></script>
+<script>/* Al pegar el código se quitan los espacios que traen las casillas del correo */
+(function(){var c=document.getElementById("rnum");if(!c)return;c.addEventListener("paste",function(e){var t=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);if(!t)return;e.preventDefault();c.value=t;c.dispatchEvent(new Event("input",{bubbles:true}))})})();</script>
 </body>
 </html>
