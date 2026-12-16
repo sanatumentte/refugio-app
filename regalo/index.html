@@ -250,7 +250,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="fila" id="fila"></div>
   <div class="hueco"></div>
   <button class="oro" id="caminar"></button>
-  <button class="nota" id="directo">Para revisar: ir al cofre</button>
+  <button class="nota" id="directo" style="display:none">Para revisar: ir al cofre</button><script>if(/[?&]revisar/.test(location.search))document.getElementById("directo").style.display=""</script>
  </section>
 
  <section class="pant" id="insignia" hidden>
