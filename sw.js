@@ -4,7 +4,8 @@ const V = 'refugio-v1';
 const PRIV = 'refugio-privado';
 const BASE = 'https://ucbalwnjcwjulipqeynq.supabase.co/storage/v1/object/authenticated/refugio/';
 const KEY = 'sb_publishable_ZPhiNo2JRReFgbSPk90DhQ_kKBBOcRu';
-const PUBLICOS = ['/', '/index.html', '/config.js', '/vendor/supabase.js', '/refugio-sesion.js', '/refugio-instalar.js', '/manifest.webmanifest', '/icono-192.png', '/icono-512.png'];
+const PUBLICOS = ['/', '/index.html', '/config.js', '/vendor/supabase.js', '/refugio-sesion.js', '/refugio-instalar.js', '/refugio-recordatorios.js', '/manifest.webmanifest', '/icono-192.png', '/icono-512.png'];
+importScripts('/sw-recordatorios.js');
 let TOKEN = null;
 
 self.addEventListener('install', e => {
