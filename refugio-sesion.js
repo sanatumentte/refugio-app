@@ -115,5 +115,5 @@
       e.preventDefault(); e.stopPropagation();
     }
   }, true);
-  console.log('%c© Sana tu Mentte · Camila Salazar. Refugio Diario y todo su contenido tienen derechos reservados.', 'font:600 14px sans-serif;color:#A2543F');
+  console.log('%c© Sana tu Mentte · Camila Salazar Ramírez. Refugio Diario y todo su contenido tienen derechos reservados.', 'font:600 14px sans-serif;color:#A2543F');
 })();
