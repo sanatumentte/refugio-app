@@ -57,6 +57,7 @@
       if (S.done[i] && A.paso !== i) { A.paso = i; A.dia = diaDe(Date.now()); guardar(); }
       const d = { dia: diaDe(Date.now()), nombre: S.name || '', hecho: !!S.done[i], fin: i >= STEPS.length - 1,
         hoy: v(i), sigue: v(i + 1), compromiso: A.paso === i ? { dia: A.dia, texto: mediodia(i, S.ans[i]) } : null };
+      if (window.RD_AVISO) Object.assign(d, window.RD_AVISO(d.dia) || {}); // camino de diciembre
       const t = JSON.stringify(d); if (t === anotar.t) return d; anotar.t = t;
       await (await caches.open(CACHE)).put(GUARDA, new Response(t));
       return d;
