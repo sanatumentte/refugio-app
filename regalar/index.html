@@ -131,7 +131,7 @@ let s={nom:'',de:'',car:'',men:'',op:'tarjeta'},foto='';
 // Cada regalo tiene su enlace privado (?r=…). Lo escrito se guarda en el teléfono y, al avanzar, en la cuenta del regalo.
 const C=window.REFUGIO,sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:false}}),LL=new URLSearchParams(location.search).get('r')||'',CAJA='regalo-'+LL.slice(0,12);
 let clv='',est='',fotoNueva=false,qr='';
-const HOY=Date.now(),PRE=HOY>=Date.parse('2026-12-18T00:00:00-05:00')&&HOY<Date.parse('2026-12-26T00:00:00-05:00')?'10 USD':'13 USD';
+const HOY=Date.now(),PRE=HOY<Date.parse('2026-12-26T00:00:00-05:00')?'10 USD':'13 USD';
 $$('[data-pr]').forEach(e=>e.textContent=PRE);const PAGO=PRE==='10 USD'?C.hotmartRegaloPromo:C.hotmartRegalo;const SRC=new URLSearchParams(location.search).get('src')||'';if(PAGO){$('pagar').href=PAGO+(/^[\w-]{1,30}$/.test(SRC)?'&src='+SRC:'');$('pagar').addEventListener('click',()=>{if(window.fbq)fbq('track','InitiateCheckout',{value:parseInt(PRE),currency:'USD',content_name:'Regalo'})})}else $('pagar').onclick=()=>aviso('Muy pronto vas a poder comprarlo aquí.');
 const guarda=()=>{if(LL)try{localStorage.setItem(CAJA,JSON.stringify(s))}catch{}};
 const enlace=()=>'https://app.sanatumentte.net/regalo/?c='+clv;
