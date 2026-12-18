@@ -41,6 +41,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 .link{background:none;border:0;color:var(--terra);font:600 14px Montserrat,sans-serif;margin-top:14px;cursor:pointer;width:100%}
 .nuevo{margin-top:18px;padding-top:16px;border-top:1px solid var(--linea);text-align:center}.nuevo span{font-size:14px;color:var(--suave)}.nuevo .btn2{margin-top:8px;border-color:var(--terra);color:var(--terra)}
 .aviso{background:#D7E7E5;color:#123F4B;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:14px}
+.pasos{margin:0 0 4px;padding-left:22px;font-size:16px;line-height:1.5}.pasos li{margin-bottom:8px;padding-left:4px}.pasos li::marker{font-weight:700;color:var(--pet)}
 .msg{font-size:14px;color:var(--terra);margin-top:10px;min-height:1em}
 .nota{font-size:12px;color:#E9DCCF;text-align:center;margin-top:16px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 [hidden]{display:none!important}
@@ -66,7 +67,17 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
     <button class="btn" id="b-enviar">Enviarme el código</button>
     <div class="msg" id="m-correo"></div>
-    <div class="nuevo"><span>¿Primera vez en Refugio Diario?</span><a class="btn2" id="b-gratis" target="_blank" rel="noopener">Empezar mi semana gratis</a></div>
+    <div class="nuevo"><span>¿Primera vez en Refugio Diario?</span><a class="btn2" id="b-gratis" target="_blank" rel="noopener">Empezar por 2 USD al mes</a></div>
+  </section>
+
+  <!-- 1b. Al volver del pago (?gracias): entra con el correo de la compra, sin esperar un código -->
+  <section class="tarjeta" id="v-gracias" hidden>
+    <h2>Tu Refugio ya está abierto</h2>
+    <p>Gracias por estar aquí. Escribe el correo con el que pagaste y entra de una vez.</p>
+    <label for="cpago">Tu correo</label>
+    <input id="cpago" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+    <button class="btn" id="b-pago">Entrar a mi Refugio</button>
+    <div class="msg" id="m-pago" role="alert"></div>
   </section>
 
   <!-- 2. Código -->
@@ -91,6 +102,15 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     <button class="link" id="b-salir">Entrar con otro correo</button>
   </section>
 
+  <!-- 4. El navegador no puede abrir la app (por ejemplo, el de Instagram en iPhone) -->
+  <section class="tarjeta" id="v-navegador" hidden>
+    <h2>Ábrelo en <span class="nav"></span></h2>
+    <p>Tu Refugio no abre desde aquí. Son dos pasos:</p>
+    <ol class="pasos"><li>Toca «Copiar el enlace».</li><li>Abre <span class="nav"></span> y pégalo arriba, donde se escribe la dirección.</li></ol>
+    <button class="btn" id="b-copiar">Copiar el enlace</button>
+    <div class="msg" id="m-copiar" role="status"></div>
+  </section>
+
   <p class="nota">© Sana tu Mentte · Camila Salazar Ramírez · Bienestar y fe, no terapia.</p>
 </main>
 
@@ -102,13 +122,30 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   const ENTRADA_NUEVA = /access_token=|[?&]code=/.test(location.hash + location.search);
   const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const $ = id => document.getElementById(id);
-  const ver = v => ['v-cargando','v-correo','v-codigo','v-estado'].forEach(x => $(x).hidden = x !== v);
+  const ver = v => ['v-cargando','v-correo','v-gracias','v-codigo','v-estado','v-navegador'].forEach(x => $(x).hidden = x !== v);
+  // La app necesita guardarse en el teléfono. Si el navegador no puede, se avisa antes de entrar (si no, saldría «página no encontrada»).
+  const PUEDE = 'serviceWorker' in navigator;
+  document.querySelectorAll('.nav').forEach(e => e.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Safari' : 'Chrome');
+  $('b-copiar').onclick = async () => {
+    const l = location.origin + '/' + (new URLSearchParams(location.search).has('gracias') ? '?gracias' : '');
+    let ok = true;
+    try { await navigator.clipboard.writeText(l); } catch (e) {
+      const a = document.createElement('textarea'); a.value = l; a.style.cssText = 'position:fixed;opacity:0;-webkit-user-select:text;user-select:text'; document.body.appendChild(a); a.select(); a.setSelectionRange(0, 999);
+      ok = document.execCommand('copy'); a.remove();
+    }
+    if (ok) { $('b-copiar').textContent = 'Enlace copiado'; $('m-copiar').textContent = ''; }
+    else $('m-copiar').textContent = 'Escribe esta dirección: ' + l.replace('https://', '');
+  };
   // ¿Ya entró antes en este teléfono? Si no, el formulario sale de una vez.
   let YA_ENTRO = false;
   try { YA_ENTRO = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) {}
   // Entrada directa: sesión guardada y sin avisos pendientes. La app vuelve a revisar acceso y dispositivo al abrir.
   const DIRECTO = YA_ENTRO && !ENTRADA_NUEVA && !location.search;
-  if (!YA_ENTRO && !ENTRADA_NUEVA) ver('v-correo');
+  // Recién pagó: Hotmart lo trae con ?gracias
+  let GRACIAS = new URLSearchParams(location.search).has('gracias');
+  const inicio = () => ver(GRACIAS ? 'v-gracias' : 'v-correo');
+  if (!PUEDE) ver('v-navegador');
+  else if (!YA_ENTRO && !ENTRADA_NUEVA) inicio();
   let correo = '';
   const DISP = localStorage.getItem('refugio-dispositivo') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
   localStorage.setItem('refugio-dispositivo', DISP);
@@ -120,7 +157,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   const q = new URLSearchParams(location.search).get('aviso'); if (q) avisar(q);
 
   const TEXTOS = {
-    nuevo: ['Aún no tienes acceso', 'Este correo todavía no tiene Refugio Diario. Empieza con tu primera semana gratis y recorre el Camino a tu ritmo.'],
+    nuevo: ['Aún no tienes acceso', 'Este correo todavía no tiene Refugio Diario. Elige tu plan y recorre el Camino a tu ritmo.'],
     vencido: ['Te estábamos esperando', 'Tu suscripción terminó. Lo que guardaste sigue aquí. Si quieres volver a tu refugio, puedes seguir por 2 USD al mes o 12 USD al año.'],
     anio_terminado: ['Tu año de regalo terminó', 'Lo que guardaste sigue aquí. Si quieres seguir en tu refugio, puedes quedarte por 2 USD al mes o 12 USD al año.'],
     regalo_terminado: ['Gracias por caminar este tiempo', 'Tu acceso de regalo terminó junto con tu proceso. Gracias por caminar este tiempo. Si quieres seguir con tu refugio, puedes quedarte por 2 USD al mes o 12 USD al año.']
@@ -134,7 +171,6 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   }, true);
 
   async function registrarSW() {
-    if (!('serviceWorker' in navigator)) return null;
     await navigator.serviceWorker.register('/sw.js');
     const reg = await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
@@ -148,9 +184,9 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 
   async function seguir() {
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) { ver('v-correo'); return; }
+    if (!session) { inicio(); return; }
     if (DIRECTO && !seguir.nueva) {
-      const sw = await registrarSW();
+      let sw; try { sw = await registrarSW(); } catch (e) { ver('v-navegador'); return; }
       if (sw) await darToken(sw, session.access_token);
       location.replace('/app/');
       return;
@@ -167,16 +203,16 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
         const { data: dv } = await sb.rpc('revisar_dispositivo', { d: DISP });
         if (dv && dv !== 'ok') { await sb.auth.signOut(); avisar(dv); ver('v-correo'); return; }
       }
-      const sw = await registrarSW();
+      let sw; try { sw = await registrarSW(); } catch (e) { ver('v-navegador'); return; }
       if (sw) await darToken(sw, session.access_token);
       location.replace('/app/');
       return;
     }
+    // Pagó con otro correo, o el aviso del pago aún no llega: se le pide el correo de la compra.
+    if (GRACIAS && !seguir.nueva) { await sb.auth.signOut({ scope: 'local' }); ver('v-gracias'); return; }
     const [t, x] = TEXTOS[estado] || TEXTOS.nuevo;
     $('e-titulo').textContent = t; $('e-texto').textContent = x;
     $('e-mes').href = C.hotmartMes || '#'; $('e-anio').href = C.hotmartAnio || '#';
-    $('e-mes').textContent = estado === 'nuevo' ? 'Empezar mi semana gratis' : '2 USD al mes';
-    $('e-anio').hidden = estado === 'nuevo';
     ver('v-estado');
   }
 
@@ -199,6 +235,32 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     if (error) { $('m-codigo').textContent = 'Ese código no funcionó o ya venció. Pide uno nuevo.'; return; }
     seguir.nueva = true; avisar(''); seguir();
   };
+  const WA = 'https://wa.me/573150898447?text=' + encodeURIComponent('Hola, ya pagué Refugio Diario y no puedo entrar.');
+  $('b-pago').onclick = async () => {
+    const b = $('b-pago'), m = $('m-pago'); if (b.disabled) return;
+    const c = $('cpago').value.trim().toLowerCase(); m.textContent = '';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(c)) { m.textContent = c ? 'Revisa tu correo, parece que le falta algo.' : 'Escribe tu correo para entrar.'; $('cpago').focus(); return; }
+    b.disabled = true; b.textContent = 'Abriendo tu Refugio…';
+    const listo = () => { b.disabled = false; b.textContent = 'Entrar a mi Refugio'; };
+    let mal = false;
+    // El aviso de Hotmart puede tardar unos segundos: se insiste.
+    for (let i = 0; i < 8; i++) {
+      let d = null;
+      try { const r = await fetch(C.url + '/functions/v1/entrar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: c }) }); d = r.ok ? await r.json() : null; } catch (e) {}
+      mal = !d;
+      if (d && d.paso === 'abrir') {
+        const { error } = await sb.auth.verifyOtp({ token_hash: d.llave, type: d.tipo });
+        if (!error) { seguir.nueva = true; await seguir(); listo(); return; }
+        d.paso = 'codigo';
+      }
+      if (d && d.paso === 'codigo') { listo(); $('correo').value = c; GRACIAS = false; ver('v-correo'); $('b-enviar').click(); return; }
+      if (i < 7) await new Promise(r => setTimeout(r, 2000));
+    }
+    listo(); b.textContent = 'Intentar de nuevo';
+    if (mal) m.textContent = 'No pudimos revisarlo. Mira tu internet e intenta de nuevo.';
+    else m.innerHTML = 'No encontramos una compra nueva con ese correo. Revisa que sea el mismo con el que pagaste o <a href="' + WA + '" target="_blank" rel="noopener" style="color:var(--pet)">escríbenos por WhatsApp</a>.';
+  };
+  $('cpago').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-pago').click(); });
   $('b-gratis').href = C.hotmartMes || '#';
   $('b-otro').onclick = () => ver('v-correo');
   document.querySelectorAll('[data-volver]').forEach(b => b.onclick = async () => {
@@ -210,7 +272,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   $('correo').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-enviar').click(); });
   $('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-entrar').click(); });
 
-  seguir();
+  if (PUEDE) seguir();
 })();
 </script>
 <script>/* Al pegar el código se quitan los espacios que traen las casillas del correo */
