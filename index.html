@@ -62,10 +62,10 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   <section class="tarjeta" id="v-correo" hidden>
     <div class="aviso" id="aviso" hidden></div>
     <h2>Entra con tu correo</h2>
-    <p>Usa el mismo correo con el que te suscribiste. Te enviaremos un código para entrar, sin contraseñas.</p>
+    <p>Usa el mismo correo con el que te suscribiste, sin contraseñas. Si hace falta, te enviaremos un código.</p>
     <label for="correo">Tu correo</label>
     <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
-    <button class="btn" id="b-enviar">Enviarme el código</button>
+    <button class="btn" id="b-enviar">Entrar a mi Refugio</button>
     <div class="msg" id="m-correo"></div>
     <div class="nuevo"><span>¿Primera vez en Refugio Diario?</span><a class="btn2" id="b-gratis" target="_blank" rel="noopener">Empezar por 2 USD al mes</a></div>
   </section>
@@ -216,16 +216,34 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     ver('v-estado');
   }
 
+  // Quien acaba de pagar recibe una llave de un solo uso. null: no hubo respuesta.
+  async function pedirLlave(email) {
+    const corte = new AbortController(), t = setTimeout(() => corte.abort(), 8000);
+    try { const r = await fetch(C.url + '/functions/v1/entrar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }), signal: corte.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); }
+  }
+  async function usarLlave(d) {
+    const { error } = await sb.auth.verifyOtp({ token_hash: d.llave, type: d.tipo });
+    if (error) return false;
+    seguir.nueva = true; avisar(''); await seguir(); return true;
+  }
+
+  // Entrada normal: quien acaba de pagar entra de una vez; los demás reciben su código.
   $('b-enviar').onclick = async () => {
+    const b = $('b-enviar'); if (b.disabled) return;
     correo = $('correo').value.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { $('m-correo').textContent = 'Revisa tu correo, parece que le falta algo.'; return; }
-    $('b-enviar').disabled = true; $('m-correo').textContent = '';
+    b.disabled = true; b.textContent = 'Un momento…'; $('m-correo').textContent = '';
+    try {
+      const d = await pedirLlave(correo);
+      if (!(d && d.paso === 'abrir' && await usarLlave(d))) await enviarCodigo();
+    } finally { b.disabled = false; b.textContent = 'Entrar a mi Refugio'; }
+  };
+  async function enviarCodigo() {
     const { error } = await sb.auth.signInWithOtp({ email: correo, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
-    $('b-enviar').disabled = false;
     if (error && error.status === 429) { $('t-correo').textContent = correo; ver('v-codigo'); $('m-codigo').textContent = 'Ya te enviamos un código hace un momento: usa ese. Si no te llegó, espera un minuto y pide otro.'; $('codigo').focus(); return; }
     if (error) { $('m-correo').textContent = 'No pudimos enviar el código. Espera un minuto e intenta otra vez.'; return; }
     $('m-codigo').textContent = ''; $('t-correo').textContent = correo; ver('v-codigo'); $('codigo').focus();
-  };
+  }
   $('b-entrar').onclick = async () => {
     const token = $('codigo').value.replace(/\D/g, '');
     if (token.length < 6) { $('m-codigo').textContent = 'El código tiene 6 números.'; return; }
@@ -245,15 +263,13 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     let mal = false;
     // El aviso de Hotmart puede tardar unos segundos: se insiste.
     for (let i = 0; i < 8; i++) {
-      let d = null;
-      try { const r = await fetch(C.url + '/functions/v1/entrar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: c }) }); d = r.ok ? await r.json() : null; } catch (e) {}
+      const d = await pedirLlave(c);
       mal = !d;
       if (d && d.paso === 'abrir') {
-        const { error } = await sb.auth.verifyOtp({ token_hash: d.llave, type: d.tipo });
-        if (!error) { seguir.nueva = true; await seguir(); listo(); return; }
+        if (await usarLlave(d)) { listo(); return; }
         d.paso = 'codigo';
       }
-      if (d && d.paso === 'codigo') { listo(); $('correo').value = c; GRACIAS = false; ver('v-correo'); $('b-enviar').click(); return; }
+      if (d && d.paso === 'codigo') { $('correo').value = correo = c; GRACIAS = false; ver('v-correo'); await enviarCodigo(); listo(); return; }
       if (i < 7) await new Promise(r => setTimeout(r, 2000));
     }
     listo(); b.textContent = 'Intentar de nuevo';
