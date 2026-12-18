@@ -49,7 +49,7 @@ button,input,textarea{font:inherit;color:inherit}button{border:0;background:none
 .int .q{left:65.45%;top:28.4%;width:19.1%}.int .a{left:5.4%;width:40.4%;top:8.3%;font:700 4.66cqw/1.1 "Playfair Display";color:#0F4655}.int .e{left:7.8%;width:35.6%;top:28%;font:700 2.2cqw/1.45 Quicksand;color:#2F2A24}.int .d{left:4%;width:43%;top:48.3%;font:600 calc(4.17cqw*var(--k,1))/1.15 "Dancing Script";color:#8A3F2B}.int .g{left:52%;width:46%;top:8.3%;font:700 3.06cqw/1.1 "Playfair Display";color:#0F4655}
 .rev{aspect-ratio:408/528;background-image:url(img/atras.jpg)}.rev .l{left:36.5%;top:11.7%;width:27%;border-radius:50%}.rev .z{left:10.8%;right:10.8%;bottom:8.9%;padding:4.4cqw 2cqw;border-radius:3.4cqw;background:rgba(13,44,74,.88);color:#FFFBF1;font:600 3.43cqw/1.5 Quicksand}
 #nombres .por{width:min(56vw,232px);margin:0 auto}
-label{display:block;font-weight:700;margin-bottom:6px}input+label{margin-top:16px}
+label{display:block;font-weight:700;margin-bottom:6px}.ya label{display:block;margin:0 0 8px;font-weight:700;font-size:16px}.ya input{display:block;width:100%;border:2px solid var(--oro);border-radius:14px;background:#fff;padding:13px 14px;font-weight:600}.ya .b{margin-top:12px}.ya .err{margin:8px 0 0;padding:0;border:0}.ya .err:empty{display:none}.ya .err a{color:var(--pet);text-decoration:underline}input+label{margin-top:16px}
 input[type=text],textarea{display:block;width:100%;border:2px solid var(--oro);border-radius:14px;background:#fff;padding:13px 14px;font-weight:600}textarea{resize:none}
 input::placeholder,textarea::placeholder{color:#8A786C}.t .err,.t input~.nota{margin-top:10px}
 /* Carta */
@@ -185,8 +185,17 @@ const empieza=()=>{if(suena)return false;suena=true;Musica.empezar();return true
 $('son').onclick=e=>{e.stopPropagation();if(empieza())return;mudo=!mudo;Musica.mudo(mudo);$('raya').toggleAttribute('hidden',!mudo);$('son').setAttribute('aria-label',mudo?'Poner la música':'Quitar la música')};
 document.addEventListener('click',empieza);
 document.addEventListener('visibilitychange',()=>document.hidden?Musica.dormir():Musica.despertar());
+// Recién pagado: con el correo de la compra se abre de una vez. El aviso de Hotmart puede tardar unos segundos, por eso se insiste.
+async function buscar(e){
+ e.preventDefault();const m=$('cpag').value.trim().toLowerCase(),b=$('bya'),er=$('ecp');if(b.disabled)return;er.textContent='';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(m)){er.textContent=m?'Revisa el correo: parece que falta algo.':'Escribe tu correo para continuar.';$('cpag').focus();return}
+ b.disabled=true;b.textContent='Buscando tu regalo…';let mal=false;
+ for(let i=0;i<8;i++){const {data,error}=await sb.rpc('regalo_buscar',{p_correo:m});mal=!!error;if(data){location.replace('/regalar/?r='+data+'#nombres');return}if(i<7)await new Promise(r=>setTimeout(r,2000))}
+ b.disabled=false;b.textContent='Intentar de nuevo';
+ if(mal)er.textContent='No pudimos buscarlo. Revisa tu internet e intenta de nuevo.';
+ else er.innerHTML='No encontramos una compra nueva con ese correo. Revisa que sea el mismo con el que pagaste o <a href="https://wa.me/573150898447?text='+encodeURIComponent('Hola, compré un regalo de Refugio Diario y necesito ayuda para prepararlo.')+'" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.'}
 async function abre(){
- if(!LL){if(new URLSearchParams(location.search).has('gracias')){document.querySelector('#gracias h1').textContent='¡Gracias! Tu regalo ya está apartado';$('grt').hidden=true;$('grt').insertAdjacentHTML('afterend','<div class="sigue"><h2>Ahora abre tu correo</h2><ol><li>Busca el correo de <b>Camila Salazar Ramírez</b>.</li><li>Toca <b>Preparar mi regalo</b>.</li><li>Escribe los nombres y tu carta.</li></ol><p>Llega en unos minutos, al correo con el que pagaste. Si no lo ves, mira en Spam o Promociones.</p></div>');$('prep').hidden=true;pinta();ir('gracias',0)}else{pinta();ir(location.hash.slice(1)||'inicio',0)}return}
+ if(!LL){if(new URLSearchParams(location.search).has('gracias')){document.querySelector('#gracias h1').textContent='¡Gracias! Tu regalo ya está apartado';$('grt').hidden=true;$('grt').insertAdjacentHTML('afterend','<form class="sigue ya" novalidate><h2>Prepáralo ahora</h2><label for="cpag">Escribe el correo con el que pagaste</label><input id="cpag" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"><p class="err" id="ecp" role="alert"></p><button class="b" id="bya">Preparar mi regalo</button><p>¿Prefieres hacerlo después? También te enviamos el enlace por correo. Si no lo ves, mira en Correo no deseado.</p></form>');document.querySelector('.ya').onsubmit=buscar;$('prep').hidden=true;pinta();ir('gracias',0)}else{pinta();ir(location.hash.slice(1)||'inicio',0)}return}
  const {data,error}=await sb.rpc('regalo_ver',{p_llave:LL});
  if(error||!data||data.estado==='anulado'){const t=error?'No pudimos abrir tu regalo. Revisa tu internet y toca el botón.':data?'Esta compra fue devuelta, así que el regalo ya no está disponible.':'Este enlace no corresponde a ningún regalo. Ábrelo otra vez desde tu correo.';$('gracias').querySelector('h1').textContent=error?'Un momento':'No encontramos tu regalo';$('grt').textContent=t;$('prep').hidden=!error;$('prep').textContent='Intentar de nuevo';$('prep').removeAttribute('data-a');$('prep').onclick=()=>location.reload();pinta();ir('gracias',0);return}
  clv=data.clave;est=data.estado;let aqui={};try{aqui=JSON.parse(localStorage.getItem(CAJA)||'{}')}catch{}
