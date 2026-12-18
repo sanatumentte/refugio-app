@@ -41,6 +41,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 .link{background:none;border:0;color:var(--terra);font:600 14px Montserrat,sans-serif;margin-top:14px;cursor:pointer;width:100%}
 .nuevo{margin-top:18px;padding-top:16px;border-top:1px solid var(--linea);text-align:center}.nuevo span{font-size:14px;color:var(--suave)}.nuevo .btn2{margin-top:8px;border-color:var(--terra);color:var(--terra)}
 .aviso{background:#D7E7E5;color:#123F4B;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:14px}
+.spam{background:#FBE9BF;border:2px solid #DABB81;border-radius:14px;padding:12px 14px;margin-bottom:16px;color:#3A2A22;text-align:center}.spam b{display:block;font-size:17px;line-height:1.3;color:#A2543F}.spam span{display:block;margin-top:4px;font-size:14px;font-weight:500;line-height:1.45}
 .pasos{margin:0 0 4px;padding-left:22px;font-size:16px;line-height:1.5}.pasos li{margin-bottom:8px;padding-left:4px}.pasos li::marker{font-weight:700;color:var(--pet)}
 .msg{font-size:14px;color:var(--terra);margin-top:10px;min-height:1em}
 .nota{font-size:12px;color:#E9DCCF;text-align:center;margin-top:16px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
@@ -84,7 +85,8 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   <section class="tarjeta" id="v-codigo" hidden>
     <button class="volver" data-volver>← Volver</button>
     <h2>Revisa tu correo</h2>
-    <p>Te enviamos un código de 6 números a <b id="t-correo"></b>. Escríbelo aquí. Si no lo ves, mira en «Spam» o «Promociones».</p>
+    <p>Te enviamos un código de 6 números a <b id="t-correo"></b>. Escríbelo aquí.</p>
+    <div class="spam"><b>¿No te llega? Mira en SPAM</b><span>También puede estar en «Correo no deseado» o «Promociones». Revisa que tu correo esté bien escrito.</span></div>
     <label for="codigo">Código</label>
     <input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
     <button class="btn" id="b-entrar">Entrar</button>
@@ -253,7 +255,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     if (error) { $('m-codigo').textContent = 'Ese código no funcionó o ya venció. Pide uno nuevo.'; return; }
     seguir.nueva = true; avisar(''); seguir();
   };
-  const WA = 'https://wa.me/573150898447?text=' + encodeURIComponent('Hola, ya pagué Refugio Diario y no puedo entrar.');
+  const AYUDA = 'mailto:sanatumentte@gmail.com?subject=' + encodeURIComponent('Ya pagué Refugio Diario y no puedo entrar');
   $('b-pago').onclick = async () => {
     const b = $('b-pago'), m = $('m-pago'); if (b.disabled) return;
     const c = $('cpago').value.trim().toLowerCase(); m.textContent = '';
@@ -274,7 +276,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     }
     listo(); b.textContent = 'Intentar de nuevo';
     if (mal) m.textContent = 'No pudimos revisarlo. Mira tu internet e intenta de nuevo.';
-    else m.innerHTML = 'No encontramos una compra nueva con ese correo. Revisa que sea el mismo con el que pagaste o <a href="' + WA + '" target="_blank" rel="noopener" style="color:var(--pet)">escríbenos por WhatsApp</a>.';
+    else m.innerHTML = 'No encontramos una compra nueva con ese correo. Revisa que sea el mismo con el que pagaste o escríbenos a <a href="' + AYUDA + '" style="color:var(--pet)">sanatumentte@gmail.com</a>.';
   };
   $('cpago').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-pago').click(); });
   $('b-gratis').href = C.hotmartMes || '#';

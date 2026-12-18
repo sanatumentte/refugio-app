@@ -206,6 +206,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #rmail:focus,#pclave:focus{outline:3px solid rgba(22,90,108,.35);border-color:#165A6C}
 .mal{color:#A2543F;font-size:15px!important;font-weight:600!important;margin-top:8px}.mal:empty{display:none}
 #rdir{display:block;margin-top:2px;font-weight:700;color:#165A6C;overflow-wrap:anywhere}
+.spam{background:#FBE9BF;border:2px solid #DABB81;border-radius:14px;padding:12px 14px;margin-top:14px;color:#3A2A22;text-align:center}.spam b{display:block;font-size:17px;line-height:1.3;color:#A2543F}.spam span{display:block;margin-top:4px;font-size:14px;font-weight:500;line-height:1.45}
 .seis{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:16px}
 .seis i{display:grid;place-items:center;height:56px;border:2px solid #DABB81;border-bottom-width:4px;border-radius:12px;background:#fff;color:#165A6C;font:700 25px Montserrat,sans-serif}
 .seis input{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;background:none;color:transparent;caret-color:transparent;font-size:16px;-webkit-user-select:text;user-select:text}.seis input:focus{outline:none}
@@ -306,6 +307,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <button class="cta" id="renvia">Enviarme el código</button></form>
    <form class="tarj" id="rcod" novalidate hidden><img class="cara" src="img/camila.webp" alt=""><span class="kk">Revisa tu correo</span><h2>Escribe tu <em>código</em></h2>
     <label for="rnum">Enviamos 6 números a <b id="rdir"></b></label>
+    <div class="spam"><b>¿No te llega? Mira en SPAM</b><span>También puede estar en «Correo no deseado» o «Promociones». Revisa que tu correo esté bien escrito.</span></div>
     <div class="seis"><input id="rnum" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="rnomal"><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="rnomal" class="mal" role="alert"></p>
     <button class="cta" id="ractiva">Activar mi año</button>
     <div class="dos2"><button type="button" class="cambia" id="rotro">Enviar otro código</button><button type="button" class="cambia" id="rcambia">Cambiar el correo</button></div></form>
