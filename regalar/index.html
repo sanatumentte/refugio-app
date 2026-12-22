@@ -133,7 +133,14 @@ let s={nom:'',de:'',car:'',men:'',op:'tarjeta'},foto='';
 const C=window.REFUGIO,sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:false}}),LL=new URLSearchParams(location.search).get('r')||'',CAJA='regalo-'+LL.slice(0,12);
 let clv='',est='',fotoNueva=false,qr='';
 const HOY=Date.now(),PRE=HOY<Date.parse('2026-12-26T00:00:00-05:00')?'10 USD':'13 USD';
-$$('[data-pr]').forEach(e=>e.textContent=PRE);const PAGO=PRE==='10 USD'?C.hotmartRegaloPromo:C.hotmartRegalo;const SRC=new URLSearchParams(location.search).get('src')||'';if(PAGO){$('pagar').href=PAGO+(/^[\w-]{1,30}$/.test(SRC)?'&src='+SRC:'');$('pagar').addEventListener('click',()=>{if(window.fbq)fbq('track','InitiateCheckout',{value:parseInt(PRE),currency:'USD',content_name:'Regalo'})})}else $('pagar').onclick=()=>aviso('Muy pronto vas a poder comprarlo aquí.');
+$$('[data-pr]').forEach(e=>e.textContent=PRE);
+// Precio en la moneda del país: el que cobra Hotmart (lo lee la tarea del repositorio psi-sanatumentte). Sin país, sin lectura o con más de 14 horas: USD.
+(async()=>{try{const Z={Bogota:'CO',Lima:'PE',Santiago:'CL',Punta_Arenas:'CL',Coyhaique:'CL',Easter:'CL',La_Paz:'BO',Guatemala:'GT'};'Mexico_City Cancun Merida Monterrey Matamoros Chihuahua Ciudad_Juarez Ojinaga Mazatlan Bahia_Banderas Hermosillo Tijuana'.split(' ').forEach(z=>Z[z]='MX');
+const F={CO:['$',' COP','.'],PE:['S/ ','',','],MX:['$',' MXN',','],CL:['$',' CLP','.'],BO:['Bs ','',','],GT:['Q ','',',']},c=Z[Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()];if(!F[c])return;
+const j=await(await fetch('https://raw.githubusercontent.com/sanatumentte/psi-sanatumentte/precios/precios.json')).json(),v=j.regalo[PRE==='10 USD'?'promo':'normal'][c];if(!(v>0)||Date.now()-Date.parse(j.leido)>14*36e5)return;
+const [e,d]=(Number.isInteger(v)?''+v:v.toFixed(2)).split('.'),t=F[c][0]+e.replace(/\B(?=(\d{3})+$)/g,F[c][2])+(d?(F[c][2]==='.'?',':'.')+d:'')+F[c][1];
+$$('[data-pr]').forEach(x=>{x.textContent=t;x.style.whiteSpace='nowrap'})}catch(e){}})();
+const PAGO=PRE==='10 USD'?C.hotmartRegaloPromo:C.hotmartRegalo;const SRC=new URLSearchParams(location.search).get('src')||'';if(PAGO){$('pagar').href=PAGO+(/^[\w-]{1,30}$/.test(SRC)?'&src='+SRC:'');$('pagar').addEventListener('click',()=>{if(window.fbq)fbq('track','InitiateCheckout',{value:parseInt(PRE),currency:'USD',content_name:'Regalo'})})}else $('pagar').onclick=()=>aviso('Muy pronto vas a poder comprarlo aquí.');
 const guarda=()=>{if(LL)try{localStorage.setItem(CAJA,JSON.stringify(s))}catch{}};
 const enlace=()=>'https://app.sanatumentte.net/regalo/?c='+clv;
 const N=()=>s.nom.trim(),D=()=>s.de.trim(),clave=()=>clv.slice(0,5)+'-'+clv.slice(5),msj=()=>s.men||`${N()}, guardé un tesoro para ti. Ábrelo cuando tengas un momento tranquilo:`;
