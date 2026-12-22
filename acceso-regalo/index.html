@@ -61,7 +61,7 @@ $('ok').onclick=async()=>{
     if(r.status===401&&j.error==='clave'){ guardar(''); pintar(); msg('Esa clave no es la correcta. Escríbela de nuevo.','mal'); return; }
     if(!r.ok||!j.ok) throw 0;
     $('tit').textContent='Listo'; $('txt').textContent=d.activo?'Su acceso quedó abierto.':'Su acceso quedó cerrado.'; $('ok').hidden=$('otra').hidden=true;
-    msg((d.activo?'':j.correo==='enviado'?'Le llegó el correo «Tu refugio sigue aquí». ':j.correo==='sin_llave'||j.correo==='error'?'El correo de aviso no salió. ':'')+'Vuelve a la ficha y toca «Sí, quedó listo».','bien');
+    msg((j.correo==='enviado'?(d.activo?'Le llegó el correo «Tengo un regalo para ti». ':'Le llegó el correo «Tu refugio sigue aquí». '):j.correo==='sin_llave'||j.correo==='error'?'El correo de aviso no salió. ':'')+'Vuelve a la ficha y toca «Sí, quedó listo».','bien');
   }catch(_){ msg('No se pudo guardar. Revisa tu internet y toca de nuevo.','mal'); }
   finally{ $('ok').disabled=false; }
 };
