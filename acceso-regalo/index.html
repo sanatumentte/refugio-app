@@ -26,16 +26,17 @@ label{display:block;font-weight:700;margin-bottom:14px}input{width:100%;min-heig
 </main>
 <script src="/config.js"></script>
 <script>
-/* Página privada de Camila: confirma abrir o cerrar un acceso de regalo.
+/* Página privada de Camila: abre (directo, sin confirmar) o cierra (con un toque) un acceso de regalo.
    Los datos llegan después del # (no viajan al servidor de la página) y se quitan de la dirección al leerlos.
-   La clave la escribe Camila una vez y queda solo en su navegador. */
+   La clave queda solo en su navegador: llega una vez con #k=… desde su computador, o la escribe ella. */
 {
 const $=i=>document.getElementById(i), K='refugio-clave-regalos';
-let d=null, mem='';
+let d=null, mem='', lista=false;
 const clave=()=>{ try{ return localStorage.getItem(K)||mem; }catch(_){ return mem; } };
 const guardar=v=>{ mem=v; try{ v?localStorage.setItem(K,v):localStorage.removeItem(K); }catch(_){} };
 const msg=(t,c)=>{ $('msg').textContent=t; $('msg').className=c||''; };
-try{
+if(top===self&&location.hash.startsWith('#k=')){ try{ const v=decodeURIComponent(location.hash.slice(3)).trim(); if(v){ guardar(v); lista=true; } }catch(_){} }
+else try{
   const b=atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'));
   const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
   const email=String(x.e||'').trim().toLowerCase();
@@ -43,6 +44,7 @@ try{
 }catch(_){}
 history.replaceState(null,'',location.pathname);
 function pintar(){
+  if(lista){ $('tit').textContent='Todo listo'; $('txt').textContent='Este navegador ya puede enviar los accesos. Desde ahora, al tocar «Abrir acceso» en la ficha, el correo sale solo.'; return; }
   if(top!==self||!d){ $('txt').textContent='Abre esta página desde la ficha de la persona, con el botón de Refugio Diario.'; return; }
   const hay=!!clave();
   $('tit').textContent=d.activo?'¿Abrir su acceso?':'¿Cerrar su acceso?';
@@ -51,9 +53,10 @@ function pintar(){
   $('fcl').hidden=hay; $('ok').hidden=!hay; $('otra').hidden=!hay;
   $('ok').textContent=d.activo?'Sí, abrir acceso':'Sí, cerrar acceso'; $('ok').className=d.activo?'':'c';
 }
-$('fcl').onsubmit=e=>{ e.preventDefault(); const v=$('cla').value.trim(); if(!v) return; guardar(v); $('cla').value=''; msg(''); pintar(); };
+$('fcl').onsubmit=e=>{ e.preventDefault(); const v=$('cla').value.trim(); if(!v) return; guardar(v); $('cla').value=''; msg(''); pintar(); if(d.activo) enviar(); };
 $('otra').onclick=()=>{ guardar(''); msg(''); pintar(); $('cla').focus(); };
-$('ok').onclick=async()=>{
+async function enviar(){
+  if(d.activo) $('tit').textContent='Abriendo su acceso';
   $('ok').disabled=true; msg('Un momento…');
   try{
     const r=await fetch(REFUGIO.url+'/functions/v1/regalo',{method:'POST',headers:{'content-type':'application/json','x-clave':clave()},body:JSON.stringify(d)});
@@ -64,7 +67,9 @@ $('ok').onclick=async()=>{
     msg((j.correo==='enviado'?(d.activo?'Le llegó el correo «Tengo un regalo para ti». ':'Le llegó el correo «Tu refugio sigue aquí». '):j.correo==='sin_llave'||j.correo==='error'?'El correo de aviso no salió. ':'')+'Vuelve a la ficha y toca «Sí, quedó listo».','bien');
   }catch(_){ msg('No se pudo guardar. Revisa tu internet y toca de nuevo.','mal'); }
   finally{ $('ok').disabled=false; }
-};
+}
+$('ok').onclick=enviar;
 pintar();
+if(top===self&&d&&d.activo&&clave()) enviar();
 }
 </script></body></html>
