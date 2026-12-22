@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<title>Acceso de regalo</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/icono-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(rgba(13,44,74,.35),rgba(13,44,74,.55)),url(/regalar/img/atras.jpg) center/cover fixed #0D2C4A;color:#3A2A22;font:500 16px/1.5 Montserrat,system-ui,sans-serif}
+main{width:100%;max-width:430px;background:#FFFDF7;border-radius:22px;padding:26px 24px;box-shadow:0 18px 50px rgba(5,20,34,.45)}
+h1{margin:0 0 14px;font:600 28px/1.15 "Playfair Display",Georgia,serif;color:#0F4655}p{margin:0 0 14px}
+.d{background:#F5E8DA;border-radius:14px;padding:14px 16px;margin-bottom:18px;overflow-wrap:anywhere}.d b{display:block;font-size:18px;color:#0F4655}
+button{width:100%;min-height:54px;border:0;border-radius:14px;background:#165A6C;color:#FFFDF7;font:700 16px Montserrat,system-ui,sans-serif;cursor:pointer}
+button.c{background:#A2543F}button:disabled{opacity:.6;cursor:default}button.l{min-height:44px;margin-top:10px;background:none;color:#165A6C}
+label{display:block;font-weight:700;margin-bottom:14px}input{width:100%;min-height:50px;margin-top:6px;padding:0 14px;border:1px solid #D9BFA9;border-radius:12px;font:500 16px Montserrat,system-ui,sans-serif}
+:focus-visible{outline:3px solid #E9B949;outline-offset:2px}#msg{font-weight:700;margin:16px 0 0}#msg:empty{display:none}.mal{color:#9B2F1E}.bien{color:#1F6B45}
+</style></head><body><main>
+<h1 id="tit">Acceso de regalo</h1>
+<p id="txt"></p>
+<div class="d" id="dat" hidden><b id="nom"></b><span id="cor"></span></div>
+<form id="fcl" hidden><label>Tu clave de regalos<input id="cla" type="password" autocomplete="off" required></label><p>Solo se pide una vez en este navegador.</p><button>Guardar clave</button></form>
+<button id="ok" hidden></button>
+<button id="otra" class="l" type="button" hidden>Cambiar la clave</button>
+<p id="msg" role="status"></p>
+</main>
+<script src="/config.js"></script>
+<script>
+/* Página privada de Camila: confirma abrir o cerrar un acceso de regalo.
+   Los datos llegan después del # (no viajan al servidor de la página) y se quitan de la dirección al leerlos.
+   La clave la escribe Camila una vez y queda solo en su navegador. */
+{
+const $=i=>document.getElementById(i), K='refugio-clave-regalos';
+let d=null, mem='';
+const clave=()=>{ try{ return localStorage.getItem(K)||mem; }catch(_){ return mem; } };
+const guardar=v=>{ mem=v; try{ v?localStorage.setItem(K,v):localStorage.removeItem(K); }catch(_){} };
+const msg=(t,c)=>{ $('msg').textContent=t; $('msg').className=c||''; };
+try{
+  const b=atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'));
+  const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+  const email=String(x.e||'').trim().toLowerCase();
+  if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&(x.a===0||x.a===1)) d={email,nombre:String(x.n||'').trim().slice(0,80),activo:x.a===1};
+}catch(_){}
+history.replaceState(null,'',location.pathname);
+function pintar(){
+  if(top!==self||!d){ $('txt').textContent='Abre esta página desde la ficha de la persona, con el botón de Refugio Diario.'; return; }
+  const hay=!!clave();
+  $('tit').textContent=d.activo?'¿Abrir su acceso?':'¿Cerrar su acceso?';
+  $('txt').textContent=d.activo?'Podrá entrar a Refugio Diario con este correo.':'Dejará de entrar con el regalo. Lo que guardó no se borra y, si tiene su propia suscripción, sigue entrando.';
+  $('dat').hidden=false; $('nom').textContent=d.nombre||'Sin nombre'; $('cor').textContent=d.email;
+  $('fcl').hidden=hay; $('ok').hidden=!hay; $('otra').hidden=!hay;
+  $('ok').textContent=d.activo?'Sí, abrir acceso':'Sí, cerrar acceso'; $('ok').className=d.activo?'':'c';
+}
+$('fcl').onsubmit=e=>{ e.preventDefault(); const v=$('cla').value.trim(); if(!v) return; guardar(v); $('cla').value=''; msg(''); pintar(); };
+$('otra').onclick=()=>{ guardar(''); msg(''); pintar(); $('cla').focus(); };
+$('ok').onclick=async()=>{
+  $('ok').disabled=true; msg('Un momento…');
+  try{
+    const r=await fetch(REFUGIO.url+'/functions/v1/regalo',{method:'POST',headers:{'content-type':'application/json','x-clave':clave()},body:JSON.stringify(d)});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401&&j.error==='clave'){ guardar(''); pintar(); msg('Esa clave no es la correcta. Escríbela de nuevo.','mal'); return; }
+    if(!r.ok||!j.ok) throw 0;
+    $('tit').textContent='Listo'; $('txt').textContent=d.activo?'Su acceso quedó abierto.':'Su acceso quedó cerrado.'; $('ok').hidden=$('otra').hidden=true;
+    msg((d.activo?'':j.correo==='enviado'?'Le llegó el correo «Tu refugio sigue aquí». ':j.correo==='sin_llave'||j.correo==='error'?'El correo de aviso no salió. ':'')+'Vuelve a la ficha y toca «Sí, quedó listo».','bien');
+  }catch(_){ msg('No se pudo guardar. Revisa tu internet y toca de nuevo.','mal'); }
+  finally{ $('ok').disabled=false; }
+};
+pintar();
+}
+</script></body></html>
