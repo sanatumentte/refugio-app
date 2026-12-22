@@ -94,8 +94,14 @@ const Final = (() => {
   let correo = '';
   $('rrecibir').onclick = () => { $('rleo').hidden = true; $('racceso').hidden = false; $('rmal').textContent = ''; if (REGALO.usado) yaUsado(); else paso('rform'); };
   // Devuelve '' si se envió; si no, lo que hay que decirle
-  async function enviar() {
+  // El último código sirve una hora y uno nuevo lo anula: si ya se envió, no se manda otro sin que la persona lo pida.
+  const COD = 'refugio-codigo';
+  const pendiente = () => { try { const p = JSON.parse(localStorage.getItem(COD)), d = Date.now() - p.t; return p.c === correo && d >= 0 && d < 55 * 60000; } catch (e) { return false; } };
+  const recordar = c => { try { c ? localStorage.setItem(COD, JSON.stringify({ c, t: Date.now() })) : localStorage.removeItem(COD); } catch (e) {} };
+  async function enviar(nuevo) {
+    if (!nuevo && pendiente()) return 'Ya te enviamos un código. Si te llegaron varios, usa el del correo más reciente.';
     const { error } = await CUENTA.auth.signInWithOtp({ email: correo, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
+    if (!error) recordar(correo);
     return !error ? '' : error.status === 429 ? 'Ya te enviamos un código hace un momento: usa ese, o espera un minuto y pide otro.' : 'No pudimos enviar el código. Espera un minuto e intenta otra vez.';
   }
   $('rform').onsubmit = e => {
@@ -114,7 +120,7 @@ const Final = (() => {
     e.preventDefault(); const token = numeros(); if (token.length < 6) { $('rnomal').textContent = 'Escribe los 6 números del código.'; $('rnum').focus(); return; }
     espere($('ractiva'), async () => {
       $('rnomal').textContent = '';
-      if (confirmado !== correo) { const { error } = await CUENTA.auth.verifyOtp({ email: correo, token, type: 'email' }); if (error) { $('rnomal').textContent = error.status ? 'Ese código no funcionó o ya venció. Pide uno nuevo.' : 'No se pudo. Revisa tu internet e intenta de nuevo.'; return; } confirmado = correo; }
+      if (confirmado !== correo) { const { error } = await CUENTA.auth.verifyOtp({ email: correo, token, type: 'email' }); if (error) { $('rnomal').textContent = error.status ? (pendiente() ? 'Ese código no funcionó. Revisa los 6 números y usa el del correo más reciente.' : 'Ese código ya venció. Pide uno nuevo.') : 'No se pudo. Revisa tu internet e intenta de nuevo.'; return; } confirmado = correo; recordar(''); }
       const { data, error } = await CUENTA.rpc('regalo_activar', { p_clave: REGALO.clave }); if (error) throw error;
       if (data.error === 'usado') { REGALO.usado = true; yaUsado(); return; }
       if (data.error) { $('rnomal').textContent = 'Este regalo ya no está disponible. Escríbele a quien te lo dio.'; return; }
@@ -125,7 +131,7 @@ const Final = (() => {
       Musica.insignia();
     });
   };
-  $('rotro').onclick = () => espere($('rotro'), async () => { const f = await enviar(); limpia(); if (f) $('rnomal').textContent = f; else $('rotro').textContent = 'Código enviado'; $('rnum').focus(); });
+  $('rotro').onclick = () => espere($('rotro'), async () => { const f = await enviar(true); limpia(); $('rnomal').textContent = f || 'Te enviamos un código nuevo. El anterior ya no sirve: espera a que llegue este.'; if (!f) $('rotro').textContent = 'Código enviado'; $('rnum').focus(); });
   $('rcambia').onclick = () => { $('rmal').textContent = ''; paso('rform'); $('rmail').focus(); };
   // La puerta: con el enlace o el código de la tarjeta se abre sola; sin clave, la pide
   const revisa = new URLSearchParams(location.search).has('revisar');

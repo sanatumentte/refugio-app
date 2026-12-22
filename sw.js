@@ -20,17 +20,49 @@ async function token() {
   const r = await (await caches.open(PRIV)).match('/__sesion');
   return r ? (TOKEN = await r.text()) : null;
 }
-self.addEventListener('message', async e => {
+self.addEventListener('message', e => e.waitUntil(atender(e)));
+async function atender(e) {
   const d = e.data || {};
   if (d.tipo === 'token') {
     TOKEN = d.token;
     await (await caches.open(PRIV)).put('/__sesion', new Response(d.token));
+    if (falta) e.waitUntil(renovar());
   } else if (d.tipo === 'salir') {
     TOKEN = null;
     await caches.delete(PRIV);
   }
+  if (d.tipo === 'guardada') { // ¿la app ya está en este teléfono?
+    const c = await caches.open(PRIV), si = (await Promise.all(APP.map(n => c.match('/__p/' + n)))).every(Boolean);
+    if (e.ports && e.ports[0]) e.ports[0].postMessage(si);
+    return;
+  }
   if (e.ports && e.ports[0]) e.ports[0].postMessage('ok');
-});
+}
+
+/* La app se abre con lo guardado y la versión nueva se busca por detrás. Sus dos archivos se cambian
+   juntos, para no mezclar versiones. Quien ya no tiene acceso: se quita la copia (y la app, al abrir, lo revisa). */
+const APP = ['app/index.html', 'app/semana1.js'];
+let falta = false, enCurso = null;
+function vigente(t) {
+  try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 > Date.now() + 5000; } catch (_) { return false; }
+}
+function renovar() {
+  return enCurso = enCurso || (async () => {
+    const t = await token();
+    if (!t || !vigente(t)) { falta = true; return; } // se espera a que la app mande la sesión al día
+    falta = false;
+    try {
+      const rs = await Promise.all(APP.map(n => fetch(BASE + n, { headers: { Authorization: 'Bearer ' + t, apikey: KEY } })));
+      const c = await caches.open(PRIV);
+      if (rs.some(r => [400, 401, 403, 404].includes(r.status))) { await Promise.all(APP.map(n => c.delete('/__p/' + n))); return; }
+      if (!rs.every(r => r.ok)) return;
+      const cuerpos = await Promise.all(rs.map(r => r.blob()));
+      if (!TOKEN) return; // cerró sesión mientras descargaba
+      await Promise.all(APP.map((n, i) => c.put('/__p/' + n, new Response(cuerpos[i], { headers: { 'Content-Type': tipoDe(n), 'Content-Length': String(cuerpos[i].size) } }))));
+    } catch (_) { /* sin internet: sigue lo guardado */ }
+  })().finally(() => { enCurso = null; });
+}
+const tipoDe = n => n.endsWith('.mp3') ? 'audio/mpeg' : n.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8';
 
 /* Ruta pública → archivo privado */
 function privado(path) {
@@ -49,7 +81,7 @@ async function traer(nombre) {
     if (guardado && !nombre.startsWith('app/')) return guardado; // audios: se usan los guardados
     const r = await fetch(BASE + nombre, { headers: { Authorization: 'Bearer ' + t, apikey: KEY } });
     if (r.ok) {
-      const tipo = nombre.endsWith('.mp3') ? 'audio/mpeg' : nombre.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8';
+      const tipo = tipoDe(nombre);
       const cuerpo = await r.blob();
       const resp = new Response(cuerpo, { headers: { 'Content-Type': tipo, 'Content-Length': String(cuerpo.size) } });
       await cache.put('/__p/' + nombre, resp.clone());
@@ -86,6 +118,11 @@ self.addEventListener('fetch', e => {
   const nombre = privado(u.pathname);
   if (nombre) {
     e.respondWith((async () => {
+      if (APP.includes(nombre)) {
+        if (u.search === '?nueva') await renovar(); // la app pregunta si hay versión nueva
+        const g = await (await caches.open(PRIV)).match('/__p/' + nombre);
+        if (g) { if (e.request.mode === 'navigate') e.waitUntil(renovar()); return g; }
+      }
       const r = await traer(nombre);
       if (r.status === 403 || r.status === 401) {
         if (e.request.mode === 'navigate') return Response.redirect('/?sin-acceso=1', 302);
@@ -95,10 +132,21 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  // Imágenes de la app: salen de lo guardado y se actualizan por detrás.
+  if (u.pathname.startsWith('/app/img/')) {
+    e.respondWith((async () => {
+      const c = await caches.open(V), g = await c.match(e.request);
+      const red = fetch(e.request).then(async r => { if (r.ok) await c.put(e.request, r.clone()); return r; });
+      if (!g) return red;
+      e.waitUntil(red.catch(() => {}));
+      return g;
+    })());
+    return;
+  }
   // Público: primero la red, si no hay internet, lo guardado.
   e.respondWith(
     fetch(e.request).then(r => {
-      if (r.ok && (PUBLICOS.includes(u.pathname) || u.pathname.startsWith('/app/img/'))) {
+      if (r.ok && PUBLICOS.includes(u.pathname)) {
         const c = r.clone(); caches.open(V).then(k => k.put(e.request, c));
       }
       return r;

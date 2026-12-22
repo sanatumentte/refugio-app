@@ -43,6 +43,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 .aviso{background:#D7E7E5;color:#123F4B;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:14px}
 .spam{background:#FBE9BF;border:2px solid #DABB81;border-radius:14px;padding:12px 14px;margin-bottom:16px;color:#3A2A22;text-align:center}.spam b{display:block;font-size:17px;line-height:1.3;color:#A2543F}.spam span{display:block;margin-top:4px;font-size:14px;font-weight:500;line-height:1.45}
 .pasos{margin:0 0 4px;padding-left:22px;font-size:16px;line-height:1.5}.pasos li{margin-bottom:8px;padding-left:4px}.pasos li::marker{font-weight:700;color:var(--pet)}
+.btn2[disabled]{opacity:.55}.tarjeta .chico{font-size:13px;text-align:center;margin:8px 0 0}
 .msg{font-size:14px;color:var(--terra);margin-top:10px;min-height:1em}
 .nota{font-size:12px;color:#E9DCCF;text-align:center;margin-top:16px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 [hidden]{display:none!important}
@@ -85,13 +86,16 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   <section class="tarjeta" id="v-codigo" hidden>
     <button class="volver" data-volver>← Volver</button>
     <h2>Revisa tu correo</h2>
-    <p>Te enviamos un código de 6 números a <b id="t-correo"></b>. Escríbelo aquí.</p>
+    <div class="aviso" id="a-codigo" role="status" hidden></div>
+    <p>Escribe el código de 6 números que enviamos a <b id="t-correo"></b>. Sirve por una hora.</p>
     <div class="spam"><b>¿No te llega? Mira en SPAM</b><span>También puede estar en «Correo no deseado» o «Promociones». Revisa que tu correo esté bien escrito.</span></div>
     <label for="codigo">Código</label>
     <input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
     <button class="btn" id="b-entrar">Entrar</button>
+    <div class="msg" id="m-codigo" role="alert"></div>
+    <button class="btn2" id="b-nuevo">Enviar un código nuevo</button>
+    <p class="chico">Si pides uno nuevo, el anterior deja de servir.</p>
     <button class="link" id="b-otro">Usar otro correo</button>
-    <div class="msg" id="m-codigo"></div>
   </section>
 
   <!-- 3. Sin acceso -->
@@ -145,10 +149,33 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   const DIRECTO = YA_ENTRO && !ENTRADA_NUEVA && !location.search;
   // Recién pagó: Hotmart lo trae con ?gracias
   let GRACIAS = new URLSearchParams(location.search).has('gracias');
-  const inicio = () => ver(GRACIAS ? 'v-gracias' : 'v-correo');
+  let correo = '';
+  // El último código enviado sirve una hora. Se recuerda para no mandar otro (el nuevo anula el anterior)
+  // y para volver a esta pantalla si el teléfono recarga la página mientras la persona mira su correo.
+  const COD = 'refugio-codigo';
+  function pendiente() {
+    try { const p = JSON.parse(localStorage.getItem(COD)), d = Date.now() - p.t; return p.c && d >= 0 && d < 55 * 60000 ? p : null; } catch (e) { return null; }
+  }
+  function recordar(c) { try { c ? localStorage.setItem(COD, JSON.stringify({ c, t: Date.now() })) : localStorage.removeItem(COD); } catch (e) {} }
+  let cuenta = 0;
+  function contar() { // el servidor deja pedir uno nuevo cada minuto
+    clearTimeout(cuenta);
+    const p = pendiente(), f = p ? Math.ceil((p.t + 60000 - Date.now()) / 1000) : 0, b = $('b-nuevo');
+    b.disabled = f > 0; b.textContent = f > 0 ? 'Enviar un código nuevo en ' + f + ' s' : 'Enviar un código nuevo';
+    if (f > 0) cuenta = setTimeout(contar, 1000);
+  }
+  function verCodigo(caso) {
+    const a = $('a-codigo');
+    a.textContent = { previo: 'Ya te enviamos un código. Si te llegaron varios, usa el del correo más reciente.', nuevo: 'Te enviamos un código nuevo. El anterior ya no sirve: espera a que llegue este.' }[caso] || '';
+    a.hidden = !a.textContent; $('t-correo').textContent = correo; $('m-codigo').textContent = ''; $('codigo').value = '';
+    ver('v-codigo'); contar();
+  }
+  const inicio = () => {
+    const p = !GRACIAS && pendiente();
+    if (p) { $('correo').value = correo = p.c; verCodigo('previo'); } else ver(GRACIAS ? 'v-gracias' : 'v-correo');
+  };
   if (!PUEDE) ver('v-navegador');
   else if (!YA_ENTRO && !ENTRADA_NUEVA) inicio();
-  let correo = '';
   const DISP = localStorage.getItem('refugio-dispositivo') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
   localStorage.setItem('refugio-dispositivo', DISP);
   const AVISOS = {
@@ -240,11 +267,12 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
       if (!(d && d.paso === 'abrir' && await usarLlave(d))) await enviarCodigo();
     } finally { b.disabled = false; b.textContent = 'Entrar a mi Refugio'; }
   };
-  async function enviarCodigo() {
+  async function enviarCodigo(nuevo) {
+    const p = pendiente();
+    if (!nuevo && p && p.c === correo) { verCodigo('previo'); $('codigo').focus(); return; }
     const { error } = await sb.auth.signInWithOtp({ email: correo, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
-    if (error && error.status === 429) { $('t-correo').textContent = correo; ver('v-codigo'); $('m-codigo').textContent = 'Ya te enviamos un código hace un momento: usa ese. Si no te llegó, espera un minuto y pide otro.'; $('codigo').focus(); return; }
-    if (error) { $('m-correo').textContent = 'No pudimos enviar el código. Espera un minuto e intenta otra vez.'; return; }
-    $('m-codigo').textContent = ''; $('t-correo').textContent = correo; ver('v-codigo'); $('codigo').focus();
+    if (error && error.status !== 429) { $(nuevo ? 'm-codigo' : 'm-correo').textContent = 'No pudimos enviar el código. Espera un minuto e intenta otra vez.'; return; }
+    recordar(correo); verCodigo(error ? 'previo' : nuevo ? 'nuevo' : ''); $('codigo').focus();
   }
   $('b-entrar').onclick = async () => {
     const token = $('codigo').value.replace(/\D/g, '');
@@ -252,8 +280,12 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     $('b-entrar').disabled = true;
     const { error } = await sb.auth.verifyOtp({ email: correo, token, type: 'email' });
     $('b-entrar').disabled = false;
-    if (error) { $('m-codigo').textContent = 'Ese código no funcionó o ya venció. Pide uno nuevo.'; return; }
-    seguir.nueva = true; avisar(''); seguir();
+    if (error) {
+      $('m-codigo').textContent = !error.status ? 'No pudimos revisarlo. Mira tu internet e intenta de nuevo.'
+        : pendiente() ? 'Ese código no funcionó. Revisa los 6 números y usa el del correo más reciente.' : 'Ese código ya venció. Pide uno nuevo.';
+      return;
+    }
+    recordar(''); seguir.nueva = true; avisar(''); seguir();
   };
   const AYUDA = 'mailto:sanatumentte@gmail.com?subject=' + encodeURIComponent('Ya pagué Refugio Diario y no puedo entrar');
   $('b-pago').onclick = async () => {
@@ -280,6 +312,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   };
   $('cpago').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-pago').click(); });
   $('b-gratis').href = C.hotmartMes || '#';
+  $('b-nuevo').onclick = async () => { const b = $('b-nuevo'); if (b.disabled) return; b.disabled = true; b.textContent = 'Enviando…'; try { await enviarCodigo(true); } finally { contar(); } };
   $('b-otro').onclick = () => ver('v-correo');
   document.querySelectorAll('[data-volver]').forEach(b => b.onclick = async () => {
     if (!$('v-estado').hidden) await sb.auth.signOut();
@@ -290,7 +323,12 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   $('correo').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-enviar').click(); });
   $('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-entrar').click(); });
 
-  if (PUEDE) seguir();
+  // Si la app ya está guardada en este teléfono, se abre de una vez: ella misma revisa la sesión y el acceso.
+  async function guardada() {
+    const sw = navigator.serviceWorker.controller; if (!sw) return false;
+    return new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = e => r(e.data === true); sw.postMessage({ tipo: 'guardada' }, [ch.port2]); setTimeout(() => r(false), 600); });
+  }
+  if (PUEDE) (async () => { if (DIRECTO && await guardada()) location.replace('/app/'); else seguir(); })();
 })();
 </script>
 <script>/* Al pegar el código se quitan los espacios que traen las casillas del correo */

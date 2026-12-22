@@ -86,7 +86,7 @@
     if (document.hidden || !navigator.onLine || !window.__refugioV || Date.now() - mirada < 600000) return;
     mirada = Date.now();
     try {
-      const m = /v:(\d+)/.exec((await (await fetch('/app/semana1.js')).text()).slice(0, 200));
+      const m = /v:(\d+)/.exec((await (await fetch('/app/semana1.js?nueva')).text()).slice(0, 200));
       const libre = V.screen === 'inicio' && !V.sheet && !(window._sonando && window._sonando());
       if (m && m[1] !== window.__refugioV && libre) location.reload();
     } catch (e) {}
