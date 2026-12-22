@@ -40,7 +40,7 @@ else try{
   const b=atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'));
   const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
   const email=String(x.e||'').trim().toLowerCase();
-  if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&(x.a===0||x.a===1)) d={email,nombre:String(x.n||'').trim().slice(0,80),activo:x.a===1};
+  if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&(x.a===0||x.a===1)) d={email,nombre:String(x.n||'').trim().slice(0,80),activo:x.a===1,...(x.a===1&&x.c===1?{cumple:true}:{})};
 }catch(_){}
 history.replaceState(null,'',location.pathname);
 function pintar(){
@@ -48,7 +48,7 @@ function pintar(){
   if(top!==self||!d){ $('txt').textContent='Abre esta página desde la ficha de la persona, con el botón de Refugio Diario.'; return; }
   const hay=!!clave();
   $('tit').textContent=d.activo?'¿Abrir su acceso?':'¿Cerrar su acceso?';
-  $('txt').textContent=d.activo?'Podrá entrar a Refugio Diario con este correo.':'Dejará de entrar con el regalo. Lo que guardó no se borra y, si tiene su propia suscripción, sigue entrando.';
+  $('txt').textContent=d.cumple?'Regalo de cumpleaños: 30 días de Refugio Diario. Se cierra solo.':d.activo?'Podrá entrar a Refugio Diario con este correo.':'Dejará de entrar con el regalo. Lo que guardó no se borra y, si tiene su propia suscripción, sigue entrando.';
   $('dat').hidden=false; $('nom').textContent=d.nombre||'Sin nombre'; $('cor').textContent=d.email;
   $('fcl').hidden=hay; $('ok').hidden=!hay; $('otra').hidden=!hay;
   $('ok').textContent=d.activo?'Sí, abrir acceso':'Sí, cerrar acceso'; $('ok').className=d.activo?'':'c';
@@ -56,13 +56,19 @@ function pintar(){
 $('fcl').onsubmit=e=>{ e.preventDefault(); const v=$('cla').value.trim(); if(!v) return; guardar(v); $('cla').value=''; msg(''); pintar(); if(d.activo) enviar(); };
 $('otra').onclick=()=>{ guardar(''); msg(''); pintar(); $('cla').focus(); };
 async function enviar(){
-  if(d.activo) $('tit').textContent='Abriendo su acceso';
+  if(d.activo) $('tit').textContent=d.cumple?'Enviando su regalo':'Abriendo su acceso';
   $('ok').disabled=true; msg('Un momento…');
   try{
     const r=await fetch(REFUGIO.url+'/functions/v1/regalo',{method:'POST',headers:{'content-type':'application/json','x-clave':clave()},body:JSON.stringify(d)});
     const j=await r.json().catch(()=>({}));
     if(r.status===401&&j.error==='clave'){ guardar(''); pintar(); msg('Esa clave no es la correcta. Escríbela de nuevo.','mal'); return; }
     if(!r.ok||!j.ok) throw 0;
+    if(d.cumple){
+      if(!j.ya&&j.correo!=='enviado'){ $('tit').textContent='Falta el correo'; $('txt').textContent='Su acceso quedó abierto hasta el '+j.fecha+', pero el correo no salió.'; $('ok').textContent='Enviar el correo de nuevo'; msg('Toca el botón para intentarlo otra vez.','mal'); return; }
+      $('ok').hidden=$('otra').hidden=true; $('tit').textContent=j.ya?'Ya tenía acceso':'Listo';
+      $('txt').textContent=j.ya?'Esta persona ya tiene Refugio Diario. No se cambió nada y no se le envió correo.':'Tiene Refugio Diario hasta el '+j.fecha+'. Ese día se cierra solo.';
+      msg(j.ya?'Vuelve a la lista y toca «Ya tenía acceso».':'Le llegó el correo de cumpleaños. Vuelve a la lista y toca «Listo».','bien'); return;
+    }
     $('tit').textContent='Listo'; $('txt').textContent=d.activo?'Su acceso quedó abierto.':'Su acceso quedó cerrado.'; $('ok').hidden=$('otra').hidden=true;
     msg((j.correo==='enviado'?(d.activo?'Le llegó el correo «Tengo un regalo para ti». ':'Le llegó el correo «Tu refugio sigue aquí». '):j.correo==='sin_llave'||j.correo==='error'?'El correo de aviso no salió. ':'')+'Vuelve a la ficha y toca «Sí, quedó listo».','bien');
   }catch(_){ msg('No se pudo guardar. Revisa tu internet y toca de nuevo.','mal'); }
