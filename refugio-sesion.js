@@ -117,3 +117,23 @@
   }, true);
   console.log('%c© Sana tu Mentte · Camila Salazar Ramírez. Refugio Diario y todo su contenido tienen derechos reservados.', 'font:600 14px sans-serif;color:#A2543F');
 })();
+
+/* Tarjeta «Para regalar»: solo en Perfil, justo antes del logo */
+(function () {
+  const ENLACE = 'https://sanatumentte.net/refugio/regalo-app/?src=app_regalo';
+  function regalo() {
+    try { if (typeof V === 'undefined' || V.screen !== 'perfil') return; } catch (e) { return; }
+    const logo = document.querySelector('.scroll > .footlogo');
+    if (!logo || document.querySelector('.rd-regalo')) return;
+    const t = document.createElement('div');
+    t.className = 'card rd-regalo';
+    t.style.border = '2px solid #DABB81';
+    t.innerHTML = '<span class="kick muted">Para regalar</span>' +
+      '<b style="font-family:var(--display);font-size:21px;line-height:1.25;font-weight:600">¿Quieres regalarle Refugio Diario a alguien especial?</b>' +
+      '<p class="muted" style="font-size:14.5px;line-height:1.55;margin:0">Un año completo, con una carta escrita por ti.</p>' +
+      '<a class="cta s3" style="display:block;box-sizing:border-box;align-self:center;text-align:center;text-decoration:none" href="' + ENLACE + '" target="_blank" rel="noopener">Ver el regalo</a>';
+    logo.before(t);
+  }
+  new MutationObserver(regalo).observe(document.documentElement, { childList: true, subtree: true });
+  regalo();
+})();
