@@ -1,10 +1,14 @@
 /* Aviso «Lleva tu Refugio contigo» y pasos para instalar en Android y iPhone (aprobado por Camila 2026-12-11, REGLAS 5 · 1c).
+   Pasos con dibujos que se mueven y «Copiar enlace»: aprobado por Camila 2026-12-27.
    Sale al entrar por primera vez; con «Ahora no» vuelve a los 3 días, máximo 2 veces más. Nunca en computador ni si ya está instalada. */
 (function () {
   const CLAVE = 'refugio-instalar', DIAS = 3, MAX = 3;
   const UA = navigator.userAgent;
   const cel = /iPhone|iPod/.test(UA) ? 'iphone' : /Android/.test(UA) ? 'android' : null;
   const safari = cel === 'iphone' && /Version\/[\d.]+.*Safari/.test(UA) && !/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|GSA\/|DuckDuckGo|Instagram|FBA[NV]|TikTok|musical_ly|Line\//.test(UA);
+  const dentro = cel === 'android' && /Instagram|FBA[NV]|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/.test(UA);
+  const afuera = cel === 'iphone' ? !safari : dentro; // hay que pasar primero a Safari o Chrome
+  const NAV = cel === 'iphone' ? 'Safari' : 'Chrome';
   const instalada = () => navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia('(display-mode: ' + m + ')').matches);
 
   let E = { n: 0, ultima: 0, hecho: 0 };
@@ -45,28 +49,119 @@
 .ri .btn{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--pet);color:#fff;font-weight:700;font-size:15px;border:0}
 .ri .btn2{display:block;width:100%;min-height:44px;margin-top:6px;background:none;border:0;color:var(--suave);font-weight:600;font-size:14px}
 .ri .vol{align-self:flex-start;min-height:44px;padding:0 12px 0 0;background:none;border:0;font-weight:600;color:var(--pet);font-size:14px}
-.ri .pas h2{font-size:30px;line-height:1.1;margin:4px 0}
-.ri .pas h2 i{font-style:normal;border:2px solid var(--terra);border-radius:50% 46% 52% 48%;padding:0 6px}
-.ri .sub{font-size:14px;color:var(--suave);margin:0 0 14px}
-.ri .paso{display:flex;gap:12px;background:rgba(255,253,247,.9);border:1px solid var(--lin);border-radius:18px;padding:13px 12px;margin-bottom:11px;align-items:center}
-.ri .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--oro);color:var(--petd);font-weight:700;display:grid;place-items:center;font-size:14px}
-.ri .paso b{color:var(--petd)}
-.ri .paso .t{font-size:14.5px;line-height:1.35;flex:1}
-.ri .dib{flex:none;width:92px;height:68px;border-radius:12px;background:#fff;border:1px solid #e9ddd0;position:relative;overflow:hidden}
-.ri .dedo{position:absolute;width:22px;height:22px;border-radius:50%;border:3px solid var(--terra);background:rgba(176,115,90,.18);animation:ri-late 1.6s ease-in-out infinite}
-@keyframes ri-late{50%{transform:scale(1.35);opacity:.5}}
-.ri .listo{display:flex;gap:10px;align-items:center;background:var(--petd);color:#fff;border-radius:18px;padding:12px;margin:4px 0 12px;font-size:13.5px}
-.ri .listo img{width:44px;height:44px;border-radius:11px;flex:none}
-.ri .ri-nota{font-size:12px;color:var(--suave);text-align:center;margin:12px 0 0}
-.ri .copiar{border:1.5px solid var(--pet);border-radius:14px;color:var(--pet)}
-@media(prefers-reduced-motion:reduce){.ri .hoja,.ri .dedo{animation:none}}`;
+.ri .gui{height:100%;overflow:hidden;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.ri .gui #ri-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ri .gui .esc{flex:1 1 0;min-height:0}
+.ri .gui svg{display:block;width:100%;height:100%;font-family:Montserrat,Arial,sans-serif}
+.ri .dos{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:8px}
+.ri .dos .btn{min-height:56px;font-size:18px}
+.ri .cla{background:var(--crema);color:var(--pet);border:2px solid var(--pet)}
+.ri .cla:disabled{opacity:.4}
+.ri .aro{animation:ri-aro 1.3s ease-in-out infinite}
+@keyframes ri-aro{50%{stroke-width:9;stroke-opacity:.5}}
+.ri .gui .btn2,.ri .cop .btn2{color:#3A2A22;font-size:16px;text-decoration:underline}
+.ri .cop{justify-content:center}
+.ri .cop h2{font-size:31px;line-height:1.12;text-align:center;margin:0 0 16px}
+.ri .cop .btn{min-height:62px;font-size:19px}
+.ri .caja{display:flex;align-items:center;gap:14px;background:rgba(255,253,247,.96);border:2px solid var(--oro);border-radius:20px;padding:16px 14px;margin-bottom:12px;font-size:19px;font-weight:700;line-height:1.3}
+.ri .caja .num{flex:0 0 42px;display:grid;place-items:center;border-radius:50%;font-weight:800;line-height:1;width:42px;height:42px;font-size:21px;background:#A2543F;color:#fff}
+.ri .caja .btn{background:var(--oro);color:var(--petd)}
+.ri .caja .btn.ya{background:#2F7D4F;color:#fff}
+@media(prefers-reduced-motion:reduce){.ri .hoja,.ri .aro{animation:none}}`;
   document.head.appendChild(css);
 
   const ico = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#165A6C" stroke-width="1.8" aria-hidden="true">${d}</svg>`;
   const TEL = '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>';
-  const dib = (svg, x, y) => `<span class="dib" aria-hidden="true"><svg width="92" height="64">${svg}</svg><span class="dedo" style="left:${x}px;top:${y}px"></span></span>`;
-  const paso = (n, t, d) => `<div class="paso"><span class="num">${n}</span><span class="t">${t}</span>${d}</div>`;
-  const HOJA = '<rect x="8" y="6" width="76" height="52" rx="8" fill="#fff" stroke="#e2d6c8"/>';
+
+  /* Guía con dibujos: cada paso es una pantalla de celular (380 × 800) y un dedo que muestra dónde tocar */
+  const T = (x, y, t, z, w = 600, c = '#3A2A22', a = 'start') => `<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" fill="${c}" text-anchor="${a}">${t}</text>`;
+  const R = (x, y, w, h, r, f, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+  const puntos = (x, y, v) => [-1, 0, 1].map(i => `<circle cx="${x + (v ? 0 : i * 13)}" cy="${y + (v ? i * 13 : 0)}" r="4.5" fill="#3A2A22"/>`).join('');
+  const comp = (x, y) => `<path transform="translate(${x} ${y})" d="M-6-3h-5v17h22V-3H6M0 6v-20M-6-9l6-6 6 6" fill="none" stroke="#165A6C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const lineas = (x, y, n, s) => Array.from({ length: n }, (_, i) => `<circle cx="${x}" cy="${y + i * s}" r="11" fill="#E7DCCF"/>` + R(x + 27, y - 6 + i * s, [130, 160, 110, 150][i], 11, 5, '#E7DCCF')).join('');
+  const HORA = T(34, 34, '9:41', 15, 700) + R(318, 22, 26, 12, 3, 'none', 'stroke="#3A2A22" stroke-width="2"') + R(321, 25, 18, 6, 1, '#3A2A22');
+  const URLT = location.host || 'app.sanatumentte.net';
+  const sitio = y => R(0, 0, 380, 800, 0, '#F5E8DA') + `<image href="/regalo/img/app-inicio.webp" x="0" y="${y}" width="380" height="742"/>`;
+  const barraI = R(0, 716, 380, 84, 0, '#FFFDF7') + R(62, 732, 244, 48, 24, '#EFE6DB') + T(184, 763, URLT, 16, 600, '#3A2A22', 'middle') + T(32, 767, '‹', 34, 500, '#8a7a6e', 'middle') + '<circle cx="342" cy="756" r="24" fill="#EFE6DB"/>' + puntos(342, 756, 0);
+  const chromeA = sitio(110) + R(0, 0, 380, 110, 0, '#FFFDF7') + HORA + R(16, 54, 306, 46, 23, '#EFE6DB') + T(38, 83, URLT, 17) + puntos(350, 77, 1);
+  const SOMBRA = R(0, 0, 380, 800, 0, 'rgba(30,20,15,.42)');
+  const fila = (y, t, on) => R(16, y, 348, 58, 14, on ? '#F8E3A0' : '#fff') + T(34, y + 37, t, on ? 20 : 18, on ? 800 : 500);
+  const inicio = () => {
+    let g = '<image href="/app/img/paisaje-entrada.jpg" x="-300" y="0" width="1000" height="800" preserveAspectRatio="xMidYMid slice"/>' + HORA;
+    ['#C9D8DC', '#E3CDB9', '#D8C6A0', '#BFD0C4', '#D9BFB3', '#C5CDDC', '#E0D5C5', '#C8BBA8'].forEach((c, i) => { g += R(28 + (i % 4) * 86, 80 + (i >> 2) * 108, 64, 64, 16, c) + R(38 + (i % 4) * 86, 152 + (i >> 2) * 108, 44, 7, 3, 'rgba(255,255,255,.75)'); });
+    return g + '<g transform="translate(190 420)"><image href="/icono-512.png" x="-60" y="-60" width="120" height="120" clip-path="url(#ri-ico)"/>' + R(-62, 72, 124, 36, 18, 'rgba(18,63,75,.8)') + T(0, 98, 'Refugio', 22, 700, '#fff', 'middle') + '</g>';
+  };
+  const FIN = { fin: 1, c: ['¡Listo!', 'Ya la tienes'], s: 'Tócala para entrar cada día', p: inicio, b: [190, 420, 128, 128] };
+  // b: centro, ancho y alto de lo que se toca
+  const GUIA = cel === 'android' ? [
+    { c: ['Toca los', '3 puntitos'], s: 'Arriba, a la derecha', p: () => chromeA, b: [350, 77, 52, 56] },
+    { c: ['Toca', '«Instalar…»'], s: 'O «Agregar a la pantalla principal»', p: () => chromeA + R(62, 112, 306, 420, 18, '#fff', 'stroke="#D9BFA9"') + lineas(92, 148, 4, 54) + R(70, 340, 290, 76, 14, '#F8E3A0') + T(90, 372, 'Instalar y crear', 20, 800) + T(90, 398, 'acceso directo', 20, 800) + lineas(92, 448, 2, 50), b: [215, 378, 290, 76] },
+    { c: ['Toca', '«Instalar»'], s: 'Y espera unos segundos', p: () => chromeA + SOMBRA + R(24, 270, 332, 250, 26, '#fff') + T(48, 316, 'Instalar aplicación', 22, 800) + '<image href="/icono-512.png" x="48" y="342" width="68" height="68"/>' + T(132, 372, 'Refugio', 21, 700) + T(132, 398, URLT, 14, 500, '#6E5A4E') + T(84, 484, 'Cancelar', 18, 600, '#8a7a6e') + R(208, 454, 128, 48, 24, '#165A6C') + T(272, 485, 'Instalar', 20, 800, '#fff', 'middle'), b: [272, 478, 128, 48] },
+    FIN
+  ] : [
+    { c: ['Toca los', '3 puntitos'], s: '¿No están? Toca el cuadrado con flecha', p: () => sitio(0) + barraI, b: [342, 756, 54, 54] },
+    { c: ['Toca', '«Compartir»'], s: 'Es el cuadrado con la flecha', p: () => sitio(0) + barraI + R(110, 420, 256, 276, 26, '#fff', 'stroke="#D9BFA9"') + R(120, 432, 236, 58, 16, '#F8E3A0') + comp(148, 463) + T(176, 468, 'Compartir', 21, 800) + lineas(148, 524, 3, 56), b: [238, 461, 236, 58] },
+    { c: ['Baja y toca', '«Agregar a inicio»'], s: 'Desliza el dedo hacia arriba', baja: 230, p: () => sitio(0) + SOMBRA + R(0, 170, 380, 650, 30, '#F5EFE7') + '<g clip-path="url(#ri-hoja)"><g class="lista">' + [60, 147, 234, 321].map(x => `<circle cx="${x}" cy="340" r="30" fill="#E3D6C7"/>`).join('') + fila(430, 'Copiar') + fila(498, 'Agregar a favoritos') + fila(566, 'Buscar en la página') + fila(634, 'Imprimir') + fila(702, 'Agregar a inicio', 1) + '<path d="M318 718h26v26h-26zM331 724v14M324 731h14" fill="none" stroke="#3A2A22" stroke-width="2.6" stroke-linejoin="round"/></g></g><image href="/icono-512.png" x="20" y="188" width="50" height="50"/>' + T(84, 220, 'Refugio Diario', 19, 700), b: [190, 501, 348, 58] },
+    { c: ['Toca', '«Agregar»'], s: 'Arriba, a la derecha', p: () => R(0, 0, 380, 800, 0, '#F5EFE7') + HORA + T(18, 86, 'Cancelar', 18, 500, '#8a7a6e') + R(258, 60, 108, 42, 21, '#165A6C') + T(312, 87, 'Agregar', 19, 800, '#fff', 'middle') + R(16, 130, 348, 96, 18, '#fff') + '<image href="/icono-512.png" x="30" y="146" width="64" height="64"/>' + T(112, 186, 'Refugio', 22, 700) + R(16, 244, 348, 64, 18, '#fff') + T(32, 283, 'Abrir como app web', 18, 500) + R(296, 260, 54, 32, 16, '#3FA35B') + '<circle cx="334" cy="276" r="13" fill="#fff"/>', b: [312, 81, 108, 42] },
+    FIN
+  ];
+  const DEDO = '<path d="M22 4v22l-6-6c-3-3-8 1-5 5l10 13h17c5 0 8-4 8-9V18c0-5-7-5-7-1 0-5-7-6-7-1 0-5-6-5-6 0V4c0-5-4-5-4 0z" transform="translate(-24 -2) scale(1.25)" fill="#fff" stroke="#3A2A22" stroke-width="3.2" stroke-linejoin="round"/>';
+  function dibujo(i) {
+    const e = GUIA[i], [x, y, w, h] = e.b;
+    return `<svg viewBox="20 20 680 1250" aria-hidden="true"><defs><clipPath id="ri-pan"><rect width="380" height="800" rx="42"/></clipPath><clipPath id="ri-hoja"><rect y="252" width="380" height="548"/></clipPath><clipPath id="ri-ico"><rect x="-60" y="-60" width="120" height="120" rx="28"/></clipPath></defs>`
+      + R(24, 24, 672, 250, 34, '#FFFDF7') + `<circle cx="100" cy="130" r="52" fill="${e.fin ? '#2F7D4F' : '#A2543F'}"/>` + (e.fin ? '<path d="M76 131l17 18 32-36" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' : T(100, 150, i + 1, 58, 800, '#fff', 'middle'))
+      + e.c.map((l, j) => T(176, 98 + j * 58, l, l.length > 16 ? 45 : 52, 800)).join('') + T(360, 240, e.s, e.s.length > 32 ? 29 : 32, 600, '#A2543F', 'middle')
+      + `<g transform="translate(133 306) scale(1.195)"><rect x="-10" y="-10" width="400" height="820" rx="52" fill="#2A211C"/><g clip-path="url(#ri-pan)">${e.p()}<rect class="aro" x="${x - w / 2 - 4}" y="${y - h / 2 - 4}" width="${w + 8}" height="${h + 8}" rx="${Math.min(30, h / 2 + 4)}" fill="none" stroke="#A2543F" stroke-width="5"/><g class="mano">${DEDO}</g></g></g></svg>`;
+  }
+  let paso = 0, reloj = 0;
+  const suave = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  /* Solo se mueven el dedo, el aro y la lista: las fotos no se vuelven a cargar */
+  function mover() {
+    cancelAnimationFrame(reloj);
+    const e = GUIA[paso], svg = capa.querySelector('.esc svg'), mano = svg.querySelector('.mano'), aro = svg.querySelector('.aro'), lista = svg.querySelector('.lista');
+    const [x, y, w, h] = e.b, fx = x + w * .34, fy = y + h * .38, t0 = performance.now(), dur = e.baja ? 6 : 4;
+    const pon = q => {
+      const d = e.baja ? .5 : .1, llega = suave((q - d) / .16);
+      if (lista) lista.setAttribute('transform', `translate(0 ${-e.baja * suave((q - .1) / .36)})`);
+      aro.style.opacity = llega;
+      const toca = q > d + .18 ? Math.max(0, Math.sin((q - d - .18) * dur * 4)) : 0;
+      const p = e.baja && q < d ? [190, 660 - 230 * suave((q - .1) / .36), 0] : [fx + (1 - llega) * 60, fy + (1 - llega) * 80, toca];
+      mano.setAttribute('transform', `translate(${p[0]} ${p[1]}) scale(${1 - .14 * p[2]})`);
+    };
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return pon(.99);
+    (function cuadro(n) {
+      if (!capa || !svg.isConnected) return;
+      pon(((n - t0) / 1000 / dur) % 1); reloj = requestAnimationFrame(cuadro);
+    })(t0);
+  }
+  function ponPaso(n) {
+    paso = Math.max(0, Math.min(GUIA.length - 1, n));
+    const e = GUIA[paso];
+    capa.querySelector('.esc').innerHTML = dibujo(paso);
+    capa.querySelector('#ri-t').textContent = (e.fin ? '' : 'Paso ' + (paso + 1) + '. ') + e.c.join(' ') + '. ' + e.s;
+    capa.querySelector('[data-ri=atras]').disabled = !paso;
+    const s = capa.querySelector('.sig'); s.textContent = e.fin ? 'Ya la instalé' : 'Siguiente ›'; s.dataset.ri = e.fin ? 'hecho' : 'sigue';
+    capa.querySelector('.gui .btn2').style.visibility = e.fin ? 'hidden' : '';
+    mover();
+  }
+  function guia() {
+    pintar(`<div class="bg b"></div><div class="velo c"></div><div class="pan gui">
+      <button class="vol" data-ri="volver">← Volver</button><h2 id="ri-t" tabindex="-1" aria-live="polite"></h2>
+      <div class="esc"></div>
+      <div class="dos"><button class="btn cla" data-ri="atras">‹ Atrás</button><button class="btn sig" data-ri="sigue">Siguiente ›</button></div>
+      <button class="btn2" data-ri="enlace">No me aparece esa opción</button></div>`);
+    ponPaso(0);
+  }
+  /* Abierta desde Instagram, TikTok o el correo: ahí puede no salir la opción de instalar */
+  function enlace() {
+    pintar(`<div class="bg b"></div><div class="velo c"></div><div class="pan cop">
+      <h2 id="ri-t" tabindex="-1">Primero, ábrela en <mark>${NAV}</mark></h2>
+      <div class="caja"><span class="num">1</span><button class="btn" data-ri="copiar">Copiar enlace</button></div>
+      <div class="caja"><span class="num">2</span><span>Abre ${NAV}${cel === 'iphone' ? ', la brújula azul' : ', el círculo de colores'}</span></div>
+      <div class="caja"><span class="num">3</span><span>Deja el dedo en la barra de escribir y toca «Pegar»</span></div>
+      <button class="btn2" data-ri="guia">Ya estoy en ${NAV}, ver los pasos</button>
+      <button class="btn2" data-ri="volver">← Volver</button></div>`);
+  }
 
   function saludo() {
     const h = typeof hourSlot === 'function' ? hourSlot() : 'manana';
@@ -85,25 +180,6 @@
       <div>${ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>')}Tu versículo cada día</div></div>
       <button class="btn" data-ri="ver">Ver cómo instalarlo</button><button class="btn2" data-ri="no">Ahora no</button></div></div>`;
   }
-  function pasosHTML() {
-    const A = cel === 'android';
-    const tres = A
-      ? paso(1, 'Toca los <b>tres puntitos ⋮</b> arriba a la derecha.', dib('<rect x="6" y="8" width="80" height="16" rx="8" fill="#efe6dc"/><text x="11" y="18.5" font-size="5.2" fill="#6E5A4E">app.sanatumentte.net</text><g fill="#3A2A22"><circle cx="80" cy="12" r="1.6"/><circle cx="80" cy="16" r="1.6"/><circle cx="80" cy="20" r="1.6"/></g>', 69, 5)) +
-        paso(2, 'Elige <b>«Instalar aplicación»</b> (o «Agregar a la pantalla principal»).', dib(HOJA + '<rect x="14" y="13" width="54" height="5" rx="2" fill="#e8ddd1"/><rect x="12" y="24" width="68" height="13" rx="5" fill="#D7E7E5"/><text x="17" y="33" font-size="6.5" font-weight="700" fill="#0D3B47">Instalar aplicación</text><rect x="14" y="44" width="44" height="5" rx="2" fill="#e8ddd1"/>', 60, 20)) +
-        paso(3, 'Toca <b>«Instalar»</b> para confirmar.', dib('<rect x="8" y="10" width="76" height="44" rx="8" fill="#fff" stroke="#e2d6c8"/><text x="13" y="26" font-size="7" fill="#3A2A22">¿Instalar Refugio?</text><text x="50" y="45" font-size="7.5" font-weight="700" fill="#165A6C">Instalar</text>', 54, 31))
-      : paso(1, 'Toca <b>Compartir</b> (el cuadrado con la flecha), abajo en el centro.', dib('<rect x="0" y="40" width="92" height="24" fill="#f2ebe3"/><g stroke="#165A6C" stroke-width="1.8" fill="none"><path d="M40 50v6h12v-6"/><path d="M46 52v-11M42 45l4-4 4 4"/></g><g stroke="#b9aa9b" stroke-width="1.6" fill="none"><path d="M14 52l-4-4 4-4"/><path d="M24 44l4 4-4 4"/><rect x="66" y="45" width="7" height="9" rx="1"/><rect x="78" y="45" width="8" height="8" rx="2"/></g>', 35, 38)) +
-        paso(2, 'Baja un poco y elige <b>«Agregar a inicio»</b>.', dib(HOJA + '<rect x="14" y="13" width="50" height="5" rx="2" fill="#e8ddd1"/><rect x="12" y="24" width="68" height="13" rx="5" fill="#D7E7E5"/><text x="16" y="33" font-size="6" font-weight="700" fill="#0D3B47">Agregar a inicio</text><rect x="70" y="27" width="7" height="7" rx="1.5" fill="none" stroke="#0D3B47"/><path d="M73.5 28.5v4M71.5 30.5h4" stroke="#0D3B47"/><rect x="14" y="44" width="40" height="5" rx="2" fill="#e8ddd1"/>', 62, 20)) +
-        paso(3, 'Toca <b>«Agregar»</b>, arriba a la derecha.', dib('<rect x="0" y="0" width="92" height="18" fill="#f2ebe3"/><text x="5" y="12" font-size="7" fill="#6E5A4E">Cancelar</text><text x="56" y="12" font-size="7" font-weight="700" fill="#165A6C">Agregar</text><rect x="10" y="26" width="22" height="22" rx="6" fill="#165A6C"/><text x="38" y="40" font-size="8" fill="#3A2A22">Refugio</text>', 61, -2));
-    return `<div class="bg b"></div><div class="velo c"></div><div class="pan pas">
-      <button class="vol" data-ri="volver">← Volver</button>
-      <h2 id="ri-t" tabindex="-1">Instálalo en <i>${A ? 'Android' : 'iPhone'}</i></h2>
-      <p class="sub">${A ? 'En Chrome, son 3 toques.' : 'Ábrelo en Safari y son 3 toques.'}</p>${tres}
-      <div class="listo"><img src="/icono-192.png" alt=""><span><b>¡Listo!</b> Refugio queda en tu pantalla de inicio, junto a tus apps.</span></div>
-      <button class="btn" data-ri="hecho">Ya lo instalé</button>
-      ${A ? '<p class="ri-nota">Si tu celular muestra el botón «Instalar» directo, basta con tocarlo.</p>'
-        : safari ? '' : '<p class="ri-nota">¿Lo abriste en otro navegador? Copia el enlace y pégalo en Safari.</p><button class="btn2 copiar" data-ri="copiar">Copiar enlace</button>'}</div>`;
-  }
-
   function pintar(html) {
     if (!capa) {
       foco = document.activeElement;
@@ -124,11 +200,11 @@
   }
   async function abrirVentana() {
     const v = ventana; ventana = null; // Chrome solo deja usarla una vez
-    try { await v.prompt(); const r = await v.userChoice; if (r.outcome === 'accepted') listo(); } catch (e) { pintar(pasosHTML()); }
+    try { await v.prompt(); const r = await v.userChoice; if (r.outcome === 'accepted') listo(); } catch (e) { guia(); }
   }
-  function ver() { if (ventana) abrirVentana(); else pintar(pasosHTML()); }
+  function ver() { if (ventana) abrirVentana(); else if (afuera) enlace(); else guia(); }
   function copiar(b) {
-    const url = location.origin + '/', bien = () => { b.textContent = 'Enlace copiado'; };
+    const url = location.origin + '/', bien = () => { b.textContent = '✓ Copiado'; b.classList.add('ya'); };
     const mal = () => { b.textContent = url; b.style.userSelect = b.style.webkitUserSelect = 'text'; };
     try { navigator.clipboard.writeText(url).then(bien, mal); } catch (e) { mal(); }
   }
@@ -140,6 +216,10 @@
     else if (a === 'volver') { if (desdePerfil) cerrar(); else pintar(avisoHTML()); }
     else if (a === 'hecho') listo();
     else if (a === 'copiar') copiar(b);
+    else if (a === 'sigue') ponPaso(paso + 1);
+    else if (a === 'atras') ponPaso(paso - 1);
+    else if (a === 'enlace') enlace();
+    else if (a === 'guia') guia();
   }
 
   /* ¿Toca mostrarlo? Solo en Hoy, sin nada encima y sin audio */
