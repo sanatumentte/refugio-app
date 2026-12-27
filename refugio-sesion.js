@@ -1,3 +1,20 @@
+/* Pantalla fija como una aplicación: no se agranda, no se encoge ni se corre (Camila 2026-12-27) */
+(function () {
+  const css = document.createElement('style');
+  css.textContent = 'html,body{overscroll-behavior:none}html *{touch-action:pan-x pan-y}.scroll{overscroll-behavior:contain}' +
+    '@media (max-width:480px){html,body{overflow:hidden}}';
+  document.head.appendChild(css);
+  function fija() {
+    const m = document.querySelector('meta[name="viewport"]');
+    if (m) m.content = 'width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fija); else fija();
+  // El iPhone no siempre respeta lo anterior: se frena también el gesto de dos dedos
+  const frenar = e => { if (e.cancelable) e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, frenar, { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) frenar(e); }, { passive: false });
+})();
+
 /* Va dentro de la app: mantiene la sesión, revisa el acceso, guarda favoritos en la cuenta y protege la página. */
 (function () {
   const C = window.REFUGIO;
