@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>/* Hotmart trae aquí con ?gracias: primero sale la pantalla de después de pagar (/gracias/), que vuelve con ?gracias=ya */(function(q){if(q.has('gracias')&&q.get('gracias')==='')location.replace('/gracias/?c=mi')})(new URLSearchParams(location.search))</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Refugio Diario</title>
@@ -76,8 +77,9 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 
   <!-- 1b. Al volver del pago (?gracias): entra con el correo de la compra, sin esperar un código -->
   <section class="tarjeta" id="v-gracias" hidden>
+    <button class="volver" id="b-vgracias">← Volver</button>
     <div class="sello-ok"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
-    <h2 class="centro">Recibimos tu pago</h2>
+    <h2 class="centro">Activa tu Refugio</h2>
     <p class="centro">Gracias por estar aquí. Solo falta un paso para entrar.</p>
     <label for="cpago">Escribe el correo con el que pagaste</label>
     <input id="cpago" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
@@ -163,7 +165,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     }
   }
   $('b-copiar').onclick = async () => {
-    const l = location.origin + '/' + (new URLSearchParams(location.search).has('gracias') ? (ESPERA ? '?gracias=espera' : '?gracias') : '');
+    const l = location.origin + '/' + (new URLSearchParams(location.search).has('gracias') ? (ESPERA ? '?gracias=espera' : '?gracias=ya') : '');
     if (await copiar(l)) { $('b-copiar').textContent = 'Enlace copiado'; $('m-copiar').textContent = ''; }
     else $('m-copiar').textContent = 'Escribe esta dirección: ' + l.replace('https://', '');
   };
@@ -344,6 +346,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   };
   $('cpago').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-pago').click(); });
   $('b-otrocorreo').onclick = () => { $('cpago').value = ''; ver('v-gracias'); $('cpago').focus(); };
+  $('b-vgracias').onclick = () => { if (history.length > 1) history.back(); else location.href = '/gracias/?c=mi#2'; };
   $('b-vbuscar').onclick = () => ver('v-gracias');
   $('b-reintentar').onclick = () => { ver('v-gracias'); $('b-pago').click(); };
   $('b-confirmado').onclick = () => { ver('v-gracias'); $('cpago').focus(); };
