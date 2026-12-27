@@ -131,7 +131,9 @@
     '.rd-tx{display:flex;flex-direction:column;align-items:center;gap:9px;padding:21px 18px 24px}' +
     '.rd-tx .kick{color:var(--help)}.rd-tx b.rd-t{font-family:var(--display);font-size:24px;line-height:1.2;font-weight:600}.rd-t em{color:var(--help);font-weight:500}' +
     '.rd-tx p{font-size:14.5px;line-height:1.5;margin:0;text-wrap:balance}.rd-tx p b{color:var(--text)}' +
-    '.rd-tx .cta{display:block;box-sizing:border-box;margin-top:7px;text-align:center;text-decoration:none}';
+    '.rd-tx .cta{display:block;box-sizing:border-box;margin-top:7px;text-align:center;text-decoration:none}' +
+    /* Logo de noche: sin placa, con el nombre en crema (Camila 2026-12-27) */
+    '.noche img.footlogo{content:url(/app/img/logo-noche.png);background:none;border-radius:0;padding:0;width:150px;mix-blend-mode:normal}';
   document.head.appendChild(css);
   const cola = '<path d="M113 80C104 112 86 142 54 174L80 171L90 192C112 158 124 122 127 86Z" fill="url(#rdmt)"/><path d="M116 88C106 122 92 148 72 171" stroke="#FBE9BE" stroke-width="2.4" fill="none" opacity=".65"/>';
   const lazo = '<path d="M118 66C98 26 56 0 24 12C-2 23 0 72 17 97C32 116 88 104 118 86Z" fill="url(#rdma)"/><path d="M106 72C84 48 54 36 37 43C25 50 27 70 37 81C54 92 84 86 106 79Z" fill="url(#rdmd)"/><path d="M37 43C25 50 27 70 37 81C44 76 46 52 37 43Z" fill="#DDB360"/><path d="M112 66C92 36 58 14 30 20" stroke="#FBE9BE" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M112 84C88 98 52 104 30 98" stroke="#FBE9BE" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".55"/><path d="M116 72C100 62 86 58 74 58M116 80C102 80 90 79 78 78" stroke="#7E551A" stroke-width="1.6" fill="none" opacity=".6"/>';
