@@ -118,20 +118,36 @@
   console.log('%c© Sana tu Mentte · Camila Salazar Ramírez. Refugio Diario y todo su contenido tienen derechos reservados.', 'font:600 14px sans-serif;color:#A2543F');
 })();
 
-/* Tarjeta «Para regalar»: solo en Perfil, justo antes del logo */
+/* Tarjeta «Para regalar»: solo en Perfil, justo antes del logo. Diseño 3, «foto envuelta» (Camila 2026-12-27) */
 (function () {
   const ENLACE = 'https://sanatumentte.net/refugio/regalo-app/?src=app_regalo';
+  const css = document.createElement('style');
+  css.textContent = '.card.rd-regalo{padding:0;gap:0;overflow:hidden;flex-shrink:0;border:2px solid #DABB81;border-radius:26px;text-align:center}' +
+    '.rd-foto{position:relative;height:200px;overflow:hidden;background:#8A5A3C url(/app/img/mes-2027-01.jpg) center/cover}' +
+    '.rd-cv,.rd-ch{position:absolute}' +
+    '.rd-cv{left:50%;margin-left:-17px;width:34px;top:0;bottom:0;background:linear-gradient(90deg,#B98B3E,#F1D79F 28%,#DDB667 55%,#F4DFB0 76%,#B98B3E)}' +
+    '.rd-ch{left:0;right:0;top:78px;height:34px;background:linear-gradient(180deg,#B98B3E,#F1D79F 28%,#DDB667 55%,#F4DFB0 76%,#B98B3E)}' +
+    '.rd-mono{position:absolute;left:50%;top:13px;width:218px;margin-left:-109px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(58,30,15,.35))}' +
+    '.rd-tx{display:flex;flex-direction:column;align-items:center;gap:9px;padding:21px 18px 24px}' +
+    '.rd-tx .kick{color:var(--help)}.rd-tx b.rd-t{font-family:var(--display);font-size:24px;line-height:1.2;font-weight:600}.rd-t em{color:var(--help);font-weight:500}' +
+    '.rd-tx p{font-size:14.5px;line-height:1.5;margin:0;text-wrap:balance}.rd-tx p b{color:var(--text)}' +
+    '.rd-tx .cta{display:block;box-sizing:border-box;margin-top:7px;text-align:center;text-decoration:none}';
+  document.head.appendChild(css);
+  const cola = '<path d="M113 80C104 112 86 142 54 174L80 171L90 192C112 158 124 122 127 86Z" fill="url(#rdmt)"/><path d="M116 88C106 122 92 148 72 171" stroke="#FBE9BE" stroke-width="2.4" fill="none" opacity=".65"/>';
+  const lazo = '<path d="M118 66C98 26 56 0 24 12C-2 23 0 72 17 97C32 116 88 104 118 86Z" fill="url(#rdma)"/><path d="M106 72C84 48 54 36 37 43C25 50 27 70 37 81C54 92 84 86 106 79Z" fill="url(#rdmd)"/><path d="M37 43C25 50 27 70 37 81C44 76 46 52 37 43Z" fill="#DDB360"/><path d="M112 66C92 36 58 14 30 20" stroke="#FBE9BE" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M112 84C88 98 52 104 30 98" stroke="#FBE9BE" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".55"/><path d="M116 72C100 62 86 58 74 58M116 80C102 80 90 79 78 78" stroke="#7E551A" stroke-width="1.6" fill="none" opacity=".6"/>';
+  const par = x => x + '<g transform="translate(240) scale(-1 1)">' + x + '</g>';
+  const MONO = '<svg class="rd-mono" viewBox="0 0 240 196" aria-hidden="true"><defs><linearGradient id="rdma" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#FBE9BE"/><stop offset=".45" stop-color="#DDB360"/><stop offset="1" stop-color="#9C6E27"/></linearGradient><linearGradient id="rdmd"><stop stop-color="#9C6E27"/><stop offset="1" stop-color="#7E551A"/></linearGradient><linearGradient id="rdmt" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#7E551A"/><stop offset=".35" stop-color="#DDB360"/><stop offset=".7" stop-color="#FBE9BE"/><stop offset="1" stop-color="#9C6E27"/></linearGradient><linearGradient id="rdmk" x1="0" x2="1"><stop stop-color="#9C6E27"/><stop offset=".4" stop-color="#FBE9BE"/><stop offset="1" stop-color="#9C6E27"/></linearGradient></defs>' + par(cola) + '' + par(lazo) + '<path d="M104 60Q120 52 136 60Q143 76 136 94Q120 102 104 94Q97 76 104 60Z" fill="url(#rdmk)"/><path d="M112 60Q108 76 112 94M127 60Q131 76 127 94" stroke="#7E551A" stroke-width="1.5" fill="none" opacity=".5"/></svg>';
   function regalo() {
     try { if (typeof V === 'undefined' || V.screen !== 'perfil') return; } catch (e) { return; }
     const logo = document.querySelector('.scroll > .footlogo');
     if (!logo || document.querySelector('.rd-regalo')) return;
     const t = document.createElement('div');
     t.className = 'card rd-regalo';
-    t.style.border = '2px solid #DABB81';
-    t.innerHTML = '<span class="kick muted">Para regalar</span>' +
-      '<b style="font-family:var(--display);font-size:21px;line-height:1.25;font-weight:600">¿Quieres regalarle Refugio Diario a alguien especial?</b>' +
-      '<p class="muted" style="font-size:14.5px;line-height:1.55;margin:0">Un año completo, con una carta escrita por ti.</p>' +
-      '<a class="cta s3" style="display:block;box-sizing:border-box;align-self:center;text-align:center;text-decoration:none" href="' + ENLACE + '" target="_blank" rel="noopener">Ver el regalo</a>';
+    t.innerHTML = '<div class="rd-foto"><i class="rd-cv"></i><i class="rd-ch"></i>' + MONO + '</div>' +
+      '<div class="rd-tx"><span class="kick">Para regalar</span>' +
+      '<b class="rd-t">¿Quieres regalarle <em>Refugio Diario</em> a alguien especial?</b>' +
+      '<p class="muted">Un año completo, <b>con una carta escrita por ti.</b></p>' +
+      '<a class="cta s3" href="' + ENLACE + '" target="_blank" rel="noopener">Ver el regalo</a></div>';
     logo.before(t);
   }
   new MutationObserver(regalo).observe(document.documentElement, { childList: true, subtree: true });
