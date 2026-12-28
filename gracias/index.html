@@ -63,11 +63,11 @@ body{min-height:100vh;background:#123F4B}.fon{position:fixed;inset:0;background:
 <button type="button" class="sal" id="vol">Volver a buscar el correo</button></div></div></main>
 <script>
 // Pantalla de después de pagar. Hotmart manda aquí según el producto: ?c=mi (mes o año), ?c=regalo, ?c=juntos (mi año o mi mes + regalos en un pago).
-// La galleta «refugio-pago» la deja la página de venta: plan|cuántos regalos|dos (si son dos pagos). Si no está, los textos quedan generales.
+// La galleta «refugio-pago» la deja la página de venta: plan|cuántos regalos|dos (si son dos pagos), auto (año automático) o uno (un solo mes). Si no está, los textos quedan generales.
 (function(){
 const $=i=>document.getElementById(i),$$=q=>[...document.querySelectorAll(q)],Q=new URLSearchParams(location.search);
 const EN=location.hostname.endsWith('sanatumentte.net');
-const lee=()=>{const m=document.cookie.match(/(?:^|; )refugio-pago=([^;]*)/),[p,n,d]=(m?m[1]:'').split('|');return {p:p==='anual'||p==='mes'?p:'',n:Math.min(5,Math.max(0,parseInt(n)||0)),d:d==='dos'||d==='ok'?d:''}};
+const lee=()=>{const m=document.cookie.match(/(?:^|; )refugio-pago=([^;]*)/),[p,n,d]=(m?m[1]:'').split('|');return {p:p==='anual'||p==='mes'?p:'',n:Math.min(5,Math.max(0,parseInt(n)||0)),d:['dos','ok','auto','uno'].includes(d)?d:''}};
 const pon=v=>{document.cookie='refugio-pago='+v+';path=/;max-age=86400;SameSite=Lax'+(EN?';domain=.sanatumentte.net;Secure':'')};
 const c=['regalo','juntos'].includes(Q.get('c'))?Q.get('c'):'mi',g=lee();
 // Dos pagos (mes + regalo): después del primero falta el regalo; después del segundo ya están los dos
@@ -82,7 +82,7 @@ if(dos){const s=document.querySelector('.sob'),k=s.cloneNode(true);k.querySelect
 $$('[data-ac]').forEach(x=>{const m=+x.dataset.ac;x.textContent=as.length>m?as.slice(0,m-1).trim()+'…':as});
 $('nm1').textContent=MI;$('nm2').textContent=RE;
 $('ami').textContent='Activar '+MI.replace('Mi','mi');$('are').textContent='Preparar '+RE.replace('Mi','mi');
-$('nmi').innerHTML='Para volver otro día, entra a <b>app.sanatumentte.net</b>.'+(plan==='mes'&&c==='juntos'?' Tu acceso dura <b>un mes</b> y no se renueva solo: te avisamos antes de que termine.':plan==='mes'?' Se renueva cada mes y <b>puedes cancelarlo cuando quieras</b>.':plan?' Tu acceso dura <b>un año</b> y no se renueva solo.':'');
+$('nmi').innerHTML='Para volver otro día, entra a <b>app.sanatumentte.net</b>.'+(plan==='mes'&&(c==='juntos'||g.d==='uno')?' Tu acceso dura <b>un mes</b> y no se renueva solo: te avisamos antes de que termine.':plan==='mes'?' Se renueva cada mes y <b>puedes cancelarlo cuando quieras</b>.':plan&&g.d==='auto'&&c==='mi'?' Se renueva cada año y <b>puedes cancelarlo cuando quieras</b>.':plan?' Tu acceso dura <b>un año</b> y no se renueva solo.':'');
 if(n>1){$('nre').innerHTML='<b>Uno por uno:</b> cada regalo lleva su nombre y su carta.';$('nre').hidden=false}
 const abre=b=>{$$('.el button').forEach(x=>{const y=x===b;x.setAttribute('aria-expanded',y);$(x.getAttribute('aria-controls')).hidden=!y});$('otro').hidden=!(mi&&re)};
 $$('.el button').forEach(b=>b.onclick=()=>{abre(b);$(b.getAttribute('aria-controls')).scrollIntoView({block:'nearest',behavior:'smooth'})});
