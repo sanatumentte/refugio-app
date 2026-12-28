@@ -62,7 +62,7 @@ body{min-height:100vh;background:#123F4B}.fon{position:fixed;inset:0;background:
 <p class="c" id="otro" style="margin-top:12px;font-size:15px" hidden>Lo otro no se pierde: <b>puedes activarlo hoy o cualquier día.</b></p>
 <button type="button" class="sal" id="vol">Volver a buscar el correo</button></div></div></main>
 <script>
-// Pantalla de después de pagar. Hotmart manda aquí según el producto: ?c=mi (mes o año), ?c=regalo, ?c=juntos (mi año + regalos en un pago).
+// Pantalla de después de pagar. Hotmart manda aquí según el producto: ?c=mi (mes o año), ?c=regalo, ?c=juntos (mi año o mi mes + regalos en un pago).
 // La galleta «refugio-pago» la deja la página de venta: plan|cuántos regalos|dos (si son dos pagos). Si no está, los textos quedan generales.
 (function(){
 const $=i=>document.getElementById(i),$$=q=>[...document.querySelectorAll(q)],Q=new URLSearchParams(location.search);
@@ -74,7 +74,7 @@ const c=['regalo','juntos'].includes(Q.get('c'))?Q.get('c'):'mi',g=lee();
 if(c==='regalo'&&g.d==='dos'){g.d='ok';pon(g.p+'|'+g.n+'|ok')}
 const dos=g.d==='ok'&&!!g.p&&g.n>0&&c!=='juntos',falta=c==='mi'&&g.d==='dos'&&g.n>0;
 const mi=c!=='regalo'||dos,re=c!=='mi'||dos,n=re?Math.max(1,g.n):0;
-const plan=c==='juntos'?'año':g.p==='mes'?'mes':g.p==='anual'?'año':'',MI=plan?'Mi '+plan:'Mi Refugio',RE=n>1?'Mis '+n+' regalos':'Mi regalo',tr=n>1?'tus '+n+' regalos':'tu regalo';
+const plan=g.p==='mes'?'mes':g.p==='anual'?'año':'',MI=plan?'Mi '+plan:'Mi Refugio',RE=n>1?'Mis '+n+' regalos':'Mi regalo',tr=n>1?'tus '+n+' regalos':'tu regalo';
 // El asunto que se ve aquí es el mismo que llega (supabase/functions/hotmart/correo.ts)
 const aMi='Tu Refugio ya está abierto',aRe=n>1?'Tus '+n+' regalos ya están listos':'Tu regalo ya está listo',as=dos||!re?aMi:!mi?aRe:'Tu Refugio y '+tr+' ya están listos';
 $$('[data-as]').forEach(x=>x.textContent=as);
@@ -82,7 +82,7 @@ if(dos){const s=document.querySelector('.sob'),k=s.cloneNode(true);k.querySelect
 $$('[data-ac]').forEach(x=>{const m=+x.dataset.ac;x.textContent=as.length>m?as.slice(0,m-1).trim()+'…':as});
 $('nm1').textContent=MI;$('nm2').textContent=RE;
 $('ami').textContent='Activar '+MI.replace('Mi','mi');$('are').textContent='Preparar '+RE.replace('Mi','mi');
-$('nmi').innerHTML='Para volver otro día, entra a <b>app.sanatumentte.net</b>.'+(plan==='mes'?' Se renueva cada mes y <b>puedes cancelarlo cuando quieras</b>.':plan?' Tu acceso dura <b>un año</b> y no se renueva solo.':'');
+$('nmi').innerHTML='Para volver otro día, entra a <b>app.sanatumentte.net</b>.'+(plan==='mes'&&c==='juntos'?' Tu acceso dura <b>un mes</b> y no se renueva solo: te avisamos antes de que termine.':plan==='mes'?' Se renueva cada mes y <b>puedes cancelarlo cuando quieras</b>.':plan?' Tu acceso dura <b>un año</b> y no se renueva solo.':'');
 if(n>1){$('nre').innerHTML='<b>Uno por uno:</b> cada regalo lleva su nombre y su carta.';$('nre').hidden=false}
 const abre=b=>{$$('.el button').forEach(x=>{const y=x===b;x.setAttribute('aria-expanded',y);$(x.getAttribute('aria-controls')).hidden=!y});$('otro').hidden=!(mi&&re)};
 $$('.el button').forEach(b=>b.onclick=()=>{abre(b);$(b.getAttribute('aria-controls')).scrollIntoView({block:'nearest',behavior:'smooth'})});
