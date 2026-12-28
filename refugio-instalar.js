@@ -31,7 +31,7 @@
 .ri .pan{position:absolute;inset:0;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:480px;margin:0 auto}
 .ri .pan>*{flex-shrink:0}
 .ri .sello{align-self:flex-end;width:52px;height:52px}
-.ri .sal{align-self:flex-start;font-family:'Shadows Into Light Two',cursive;color:#F6DDA6;font-size:23px;line-height:1.4;padding:2px 14px 4px;border-radius:999px;background:rgba(18,63,75,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);margin-top:6px}
+.ri .ri-sal{align-self:flex-start;font-family:'Shadows Into Light Two',cursive;color:#F6DDA6;font-size:23px;line-height:1.4;padding:2px 14px 4px;border-radius:999px;background:rgba(18,63,75,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);margin-top:6px}
 .ri .tit{font-family:'Playfair Display',serif;font-weight:600;font-size:34px;line-height:1.05;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);margin:8px 0 4px}
 .ri .fec{color:#fff;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.5);margin-bottom:18px}
 .ri .hoja{margin-top:auto;background:rgba(255,253,247,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:24px;padding:20px 18px 10px;box-shadow:0 -6px 30px rgba(0,0,0,.25);animation:ri-sube 1.2s ease-out both}
@@ -65,6 +65,7 @@
 .ri .cop .btn{min-height:62px;font-size:19px}
 .ri .caja{display:flex;align-items:center;gap:14px;background:rgba(255,253,247,.96);border:2px solid var(--oro);border-radius:20px;padding:16px 14px;margin-bottom:12px;font-size:19px;font-weight:700;line-height:1.3}
 .ri .caja .num{flex:0 0 42px;display:grid;place-items:center;border-radius:50%;font-weight:800;line-height:1;width:42px;height:42px;font-size:21px;background:#A2543F;color:#fff}
+.ri .op{width:100%;text-align:left;color:var(--txt);min-height:96px}.ri .op svg{flex:none}.ri .op small{display:block;font-size:16px;font-weight:500;color:var(--suave)}
 .ri .caja .btn{background:var(--oro);color:var(--petd)}
 .ri .caja .btn.ya{background:#2F7D4F;color:#fff}
 @media(prefers-reduced-motion:reduce){.ri .hoja,.ri .aro{animation:none}}`;
@@ -83,6 +84,9 @@
   const URLT = location.host || 'app.sanatumentte.net';
   const sitio = y => R(0, 0, 380, 800, 0, '#F5E8DA') + `<image href="/regalo/img/app-inicio.webp" x="0" y="${y}" width="380" height="742"/>`;
   const barraI = R(0, 716, 380, 84, 0, '#FFFDF7') + R(62, 732, 244, 48, 24, '#EFE6DB') + T(184, 763, URLT, 16, 600, '#3A2A22', 'middle') + T(32, 767, '‹', 34, 500, '#8a7a6e', 'middle') + '<circle cx="342" cy="756" r="24" fill="#EFE6DB"/>' + puntos(342, 756, 0);
+  // iPhone con la barra de siempre: atrás, adelante, compartir, favoritos y pestañas
+  const gris = 'fill="none" stroke="#8a7a6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  const barraF = R(0, 704, 380, 96, 0, '#FFFDF7') + `<path d="M44 742l-11 12 11 12M106 742l11 12-11 12" ${gris}/>` + comp(190, 755) + `<path d="M266 744c-5-3-11-3-15-2v23c4-1 10-1 15 2 5-3 11-3 15-2v-23c-4-1-10-1-15 2zM266 744v23M334 749h17v17h-17zM340 749v-6h17v17h-6" ${gris}/>`;
   const chromeA = sitio(110) + R(0, 0, 380, 110, 0, '#FFFDF7') + HORA + R(16, 54, 306, 46, 23, '#EFE6DB') + T(38, 83, URLT, 17) + puntos(350, 77, 1);
   const SOMBRA = R(0, 0, 380, 800, 0, 'rgba(30,20,15,.42)');
   const fila = (y, t, on) => R(16, y, 348, 58, 14, on ? '#F8E3A0' : '#fff') + T(34, y + 37, t, on ? 20 : 18, on ? 800 : 500);
@@ -92,19 +96,26 @@
     return g + '<g transform="translate(190 420)"><image href="/icono-512.png" x="-60" y="-60" width="120" height="120" clip-path="url(#ri-ico)"/>' + R(-62, 72, 124, 36, 18, 'rgba(18,63,75,.8)') + T(0, 98, 'Refugio', 22, 700, '#fff', 'middle') + '</g>';
   };
   const FIN = { fin: 1, c: ['¡Listo!', 'Ya la tienes'], s: 'Tócala para entrar cada día', p: inicio, b: [190, 420, 128, 128] };
+  const BAJA = { c: ['Baja y toca', '«Agregar a inicio»'], s: 'Desliza el dedo hacia arriba', baja: 230, p: () => sitio(0) + SOMBRA + R(0, 170, 380, 650, 30, '#F5EFE7') + '<g clip-path="url(#ri-hoja)"><g class="lista">' + [60, 147, 234, 321].map(x => `<circle cx="${x}" cy="340" r="30" fill="#E3D6C7"/>`).join('') + fila(430, 'Copiar') + fila(498, 'Agregar a favoritos') + fila(566, 'Buscar en la página') + fila(634, 'Imprimir') + fila(702, 'Agregar a inicio', 1) + '<path d="M318 718h26v26h-26zM331 724v14M324 731h14" fill="none" stroke="#3A2A22" stroke-width="2.6" stroke-linejoin="round"/></g></g><image href="/icono-512.png" x="20" y="188" width="50" height="50"/>' + T(84, 220, 'Refugio Diario', 19, 700), b: [190, 501, 348, 58] };
   // b: centro, ancho y alto de lo que se toca
-  const GUIA = cel === 'android' ? [
+  const GUIAS = { android: [
     { c: ['Toca los', '3 puntitos'], s: 'Arriba, a la derecha', p: () => chromeA, b: [350, 77, 52, 56] },
     { c: ['Toca', '«Instalar…»'], s: 'O «Agregar a la pantalla principal»', p: () => chromeA + R(62, 112, 306, 420, 18, '#fff', 'stroke="#D9BFA9"') + lineas(92, 148, 4, 54) + R(70, 340, 290, 76, 14, '#F8E3A0') + T(90, 372, 'Instalar y crear', 20, 800) + T(90, 398, 'acceso directo', 20, 800) + lineas(92, 448, 2, 50), b: [215, 378, 290, 76] },
     { c: ['Toca', '«Instalar»'], s: 'Y espera unos segundos', p: () => chromeA + SOMBRA + R(24, 270, 332, 250, 26, '#fff') + T(48, 316, 'Instalar aplicación', 22, 800) + '<image href="/icono-512.png" x="48" y="342" width="68" height="68"/>' + T(132, 372, 'Refugio', 21, 700) + T(132, 398, URLT, 14, 500, '#6E5A4E') + T(84, 484, 'Cancelar', 18, 600, '#8a7a6e') + R(208, 454, 128, 48, 24, '#165A6C') + T(272, 485, 'Instalar', 20, 800, '#fff', 'middle'), b: [272, 478, 128, 48] },
     FIN
-  ] : [
-    { c: ['Toca los', '3 puntitos'], s: '¿No están? Toca el cuadrado con flecha', p: () => sitio(0) + barraI, b: [342, 756, 54, 54] },
+  ], puntos: [
+    { c: ['Toca los', '3 puntitos'], s: 'Abajo, a la derecha', p: () => sitio(0) + barraI, b: [342, 756, 54, 54] },
     { c: ['Toca', '«Compartir»'], s: 'Es el cuadrado con la flecha', p: () => sitio(0) + barraI + R(110, 420, 256, 276, 26, '#fff', 'stroke="#D9BFA9"') + R(120, 432, 236, 58, 16, '#F8E3A0') + comp(148, 463) + T(176, 468, 'Compartir', 21, 800) + lineas(148, 524, 3, 56), b: [238, 461, 236, 58] },
-    { c: ['Baja y toca', '«Agregar a inicio»'], s: 'Desliza el dedo hacia arriba', baja: 230, p: () => sitio(0) + SOMBRA + R(0, 170, 380, 650, 30, '#F5EFE7') + '<g clip-path="url(#ri-hoja)"><g class="lista">' + [60, 147, 234, 321].map(x => `<circle cx="${x}" cy="340" r="30" fill="#E3D6C7"/>`).join('') + fila(430, 'Copiar') + fila(498, 'Agregar a favoritos') + fila(566, 'Buscar en la página') + fila(634, 'Imprimir') + fila(702, 'Agregar a inicio', 1) + '<path d="M318 718h26v26h-26zM331 724v14M324 731h14" fill="none" stroke="#3A2A22" stroke-width="2.6" stroke-linejoin="round"/></g></g><image href="/icono-512.png" x="20" y="188" width="50" height="50"/>' + T(84, 220, 'Refugio Diario', 19, 700), b: [190, 501, 348, 58] },
+    BAJA,
     { c: ['Toca', '«Agregar»'], s: 'Arriba, a la derecha', p: () => R(0, 0, 380, 800, 0, '#F5EFE7') + HORA + T(18, 86, 'Cancelar', 18, 500, '#8a7a6e') + R(258, 60, 108, 42, 21, '#165A6C') + T(312, 87, 'Agregar', 19, 800, '#fff', 'middle') + R(16, 130, 348, 96, 18, '#fff') + '<image href="/icono-512.png" x="30" y="146" width="64" height="64"/>' + T(112, 186, 'Refugio', 22, 700) + R(16, 244, 348, 64, 18, '#fff') + T(32, 283, 'Abrir como app web', 18, 500) + R(296, 260, 54, 32, 16, '#3FA35B') + '<circle cx="334" cy="276" r="13" fill="#fff"/>', b: [312, 81, 108, 42] },
     FIN
-  ];
+  ], flecha: [
+    { c: ['Toca el cuadrado', 'con la flecha'], s: 'Abajo, en el centro', p: () => sitio(0) + barraF, b: [190, 754, 58, 58] },
+    BAJA,
+    { c: ['Toca', '«Agregar»'], s: 'Arriba, a la derecha', p: () => R(0, 0, 380, 800, 0, '#F5EFE7') + HORA + T(18, 86, 'Cancelar', 18, 500, '#8a7a6e') + R(258, 60, 108, 42, 21, '#165A6C') + T(312, 87, 'Agregar', 19, 800, '#fff', 'middle') + R(16, 130, 348, 96, 18, '#fff') + '<image href="/icono-512.png" x="30" y="146" width="64" height="64"/>' + T(112, 186, 'Refugio', 22, 700), b: [312, 81, 108, 42] },
+    FIN
+  ] };
+  let GUIA = GUIAS.android;
   const DEDO = '<path d="M22 4v22l-6-6c-3-3-8 1-5 5l10 13h17c5 0 8-4 8-9V18c0-5-7-5-7-1 0-5-7-6-7-1 0-5-6-5-6 0V4c0-5-4-5-4 0z" transform="translate(-24 -2) scale(1.25)" fill="#fff" stroke="#3A2A22" stroke-width="3.2" stroke-linejoin="round"/>';
   function dibujo(i) {
     const e = GUIA[i], [x, y, w, h] = e.b;
@@ -144,9 +155,21 @@
     capa.querySelector('.gui .btn2').style.visibility = e.fin ? 'hidden' : '';
     mover();
   }
-  function guia() {
+  /* No todos los iPhone tienen la misma barra: la persona elige el dibujo que ve en el suyo (Camila 2026-12-28) */
+  function elegir() {
+    const op = (k, d, t, w) => `<button class="caja op" data-ri="barra" data-b="${k}"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#EFE6DB"/>${d}</svg><span>${t}<small>${w}</small></span></button>`;
+    pintar(`<div class="bg b"></div><div class="velo c"></div><div class="pan cop">
+      <h2 id="ri-t" tabindex="-1">Mira la <mark>parte de abajo</mark> de tu iPhone. ¿Cuál ves?</h2>
+      ${op('flecha', comp(32, 34), 'Un cuadrado con una flecha', 'En el centro')}
+      ${op('puntos', puntos(32, 32, 0), 'Tres puntitos', 'A la derecha')}
+      <button class="btn2" data-ri="enlace">No veo ninguno de los dos</button>
+      <button class="btn2" data-ri="volver">← Volver</button></div>`);
+  }
+  function guia(b) {
+    if (cel === 'iphone' && !b) return elegir();
+    GUIA = GUIAS[b || 'android'];
     pintar(`<div class="bg b"></div><div class="velo c"></div><div class="pan gui">
-      <button class="vol" data-ri="volver">← Volver</button><h2 id="ri-t" tabindex="-1" aria-live="polite"></h2>
+      <button class="vol" data-ri="${cel === 'iphone' ? 'guia' : 'volver'}">← Volver</button><h2 id="ri-t" tabindex="-1" aria-live="polite"></h2>
       <div class="esc"></div>
       <div class="dos"><button class="btn cla" data-ri="atras">‹ Atrás</button><button class="btn sig" data-ri="sigue">Siguiente ›</button></div>
       <button class="btn2" data-ri="enlace">No me aparece esa opción</button></div>`);
@@ -172,7 +195,7 @@
     const f = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
     return `<div class="bg"></div><div class="velo"></div><div class="pan">
       <img class="sello" src="/app/img/logo-sello-p.png" alt="Sana tu Mentte">
-      <span class="sal"></span><div class="tit">Tu Refugio de hoy</div><div class="fec">${f.charAt(0).toUpperCase() + f.slice(1)}</div>
+      <span class="ri-sal"></span><div class="tit">Tu Refugio de hoy</div><div class="fec">${f.charAt(0).toUpperCase() + f.slice(1)}</div>
       <div class="hoja"><div class="ic"><img src="/icono-192.png" alt=""><h2 id="ri-t" tabindex="-1">Lleva tu Refugio <mark>contigo</mark></h2></div>
       <p>Instálalo en tu celular y ábrelo con un toque, como cualquier app. No ocupa espacio y no tienes que buscar el enlace cada vez.</p>
       <div class="ben"><div>${ico(TEL)}Un toque para entrar</div>
@@ -189,7 +212,7 @@
       document.body.appendChild(capa);
     }
     capa.innerHTML = html;
-    const s = capa.querySelector('.sal'); if (s) s.textContent = saludo();
+    const s = capa.querySelector('.ri-sal'); if (s) s.textContent = saludo();
     capa.querySelector('#ri-t').focus({ preventScroll: true });
   }
   function cerrar() { if (!capa) return; capa.remove(); capa = null; if (foco && foco.isConnected) foco.focus({ preventScroll: true }); }
@@ -220,6 +243,7 @@
     else if (a === 'atras') ponPaso(paso - 1);
     else if (a === 'enlace') enlace();
     else if (a === 'guia') guia();
+    else if (a === 'barra') guia(b.dataset.b);
   }
 
   /* ¿Toca mostrarlo? Solo en Hoy, sin nada encima y sin audio */
@@ -232,6 +256,8 @@
   }
   document.addEventListener('DOMContentLoaded', revisar);
   document.addEventListener('visibilitychange', revisar);
+  /* Si algo lo tapaba al abrir (el recorrido, un audio), sale apenas quede libre */
+  setInterval(revisar, 2500);
 
   /* Fila de Perfil: «Instalar en mi celular» */
   window.RefugioInstalar = {
