@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600;700&family=Shadows+Into+Light+Two&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,500&family=Montserrat:wght@400;500;600;700;800&family=Dancing+Script:wght@700&family=Shadows+Into+Light+Two&display=swap">
 <style>
 :root{--fondo:#F5E8DA;--tarjeta:#FFFDF7;--pet:#165A6C;--terra:#A2543F;--dorado:#DABB81;--texto:#3A2A22;--suave:#6E5A4E;--linea:#D9BFA9;--mano:#B5785C}
 *{box-sizing:border-box;margin:0;touch-action:pan-x pan-y}
@@ -50,6 +50,25 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 .msg{font-size:14px;color:var(--terra);margin-top:10px;min-height:1em}
 .nota{font-size:12px;color:#E9DCCF;text-align:center;margin-top:16px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 [hidden]{display:none!important}
+/* Final de los 7 días (diseño aprobado 2026-12-28) */
+.fin{display:none;position:relative;min-height:100%;background:linear-gradient(#f3e2c2,#f0d9b0);color:#123F4B;text-align:center}
+body.f7{background:#f0d9b0}body.f7 main,body.f7 .foto{display:none}body.f7 .fin{display:block}
+.fin .in{position:relative;max-width:430px;margin:0 auto;padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+.fin .bg{position:absolute;left:0;right:0;top:0;height:200px;background:linear-gradient(#f3e2c200 35%,#f3e2c2 96%),url(/7dias/img/valle.webp) 50% 30%/cover}
+.fin .cam{height:158px;display:block;margin:0 auto;padding-top:8px;-webkit-mask:linear-gradient(#000 62%,#0000 98%);mask:linear-gradient(#000 62%,#0000 98%)}
+.fin h1{font:800 33px/1.08 'Playfair Display',serif;color:#123F4B;text-shadow:none;margin:-12px 0 0}.fin h1 i{display:block;font:700 48px/1.1 'Dancing Script',cursive;color:var(--terra)}
+.fin .d{font-size:15.5px;font-weight:500;line-height:1.4;margin:6px 0 14px;color:#123F4B}
+.fin .t{background:var(--pet);color:#FFFDF7;border-radius:20px 20px 0 0;border-bottom:5px solid var(--dorado);padding:14px 12px 16px}.fin .t p{color:#F0D7A4;font-weight:800;font-size:17px;line-height:1.3;margin:0 0 9px}
+.fin .r{display:flex;justify-content:center;gap:8px}.fin .r div{width:124px}.fin .r b{display:block;background:#FFFDF7;color:var(--terra);border-radius:12px;font:800 68px/84px Montserrat;font-variant-numeric:tabular-nums}.fin .r small{display:block;font-weight:800;font-size:14px;margin-top:6px}.fin .r span{font:800 50px/78px Montserrat}
+.fin .c{background:#FFFDF7;border-radius:0 0 20px 20px;padding:16px;box-shadow:0 14px 30px #6b4a1a33}.fin .t[hidden]+.c{border-radius:20px}
+.fin .an{display:inline-block;background:var(--dorado);border-radius:12px;padding:7px 16px;font:800 29px/1.15 Montserrat;margin-bottom:6px}.fin .y{font:800 21px 'Playfair Display',serif}
+.fin .p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;margin:2px 0 10px}.fin .p s{font-size:20px;font-weight:700;color:#5f6e71;text-decoration-color:var(--terra);text-decoration-thickness:3px;white-space:nowrap}.fin .p s[hidden]{display:none}.fin .p b{font:800 54px/1.1 'Playfair Display',serif;font-variant-numeric:lining-nums;color:var(--terra);white-space:nowrap}.fin .p b.l{font-size:42px}
+.fin .to{font-size:19px;font-weight:800;margin:-6px 0 14px;color:#123F4B}.fin .to u{color:var(--terra);text-decoration-color:var(--dorado);text-decoration-thickness:4px;text-underline-offset:4px}
+.fin .bt{display:grid;place-content:center;min-height:62px;border-radius:12px;background:var(--terra);box-shadow:0 6px 0 #74392A;color:#fff;font-weight:800;font-size:20px;text-decoration:none}
+.fin .n{font-size:13px;font-weight:600;line-height:1.4;margin:16px 0 0;color:#123F4B}
+.fin .m{display:inline-block;margin-top:10px;padding:8px;font-size:15px;font-weight:700;color:var(--pet)}
+.fin .g{display:block;margin:2px auto 0;padding:8px;background:none;border:0;font:600 13px Montserrat;color:#123F4B}
+@media(max-width:350px){.fin .an{font-size:22px;padding:7px 12px}.fin .bt{font-size:18px}.fin .r div{width:108px}.fin .r b{font-size:58px}.fin .t p{font-size:14px}.fin .p b{font-size:46px}.fin .p b.l{font-size:36px}.fin .to{font-size:17px}}
 </style>
 </head>
 <body>
@@ -145,6 +164,26 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   <p class="nota">© Sana tu Mentte · Camila Salazar Ramírez · Bienestar y fe, no terapia.</p>
 </main>
 
+<!-- 5. Terminaron sus 7 días. El reloj solo sale si hay precio especial -->
+<section class="fin" id="v-final">
+  <div class="bg"></div>
+  <div class="in">
+    <img class="cam" src="/7dias/img/camila.webp" alt="Camila Salazar Ramírez">
+    <h1>Esta vez, <i>no lo sueltes</i></h1>
+    <p class="d">Tus 7 días terminaron, pero tu <b>pausa diaria con Dios</b> puede seguir todo el año.</p>
+    <div class="t" id="f-reloj" role="timer" hidden><p>TU PRECIO ESPECIAL TERMINA EN</p><div class="r"><div><b id="f-min">60</b><small>MINUTOS</small></div><span>:</span><div><b id="f-seg">00</b><small>SEGUNDOS</small></div></div></div>
+    <div class="c">
+      <div class="an">1 AÑO COMPLETO</div><div class="y">de Refugio Diario</div>
+      <div class="p"><s id="f-antes" hidden></s><b id="f-precio">12 USD</b></div>
+      <div class="to">por <u>todo el año</u>, no por mes</div>
+      <a class="bt" id="f-anio" target="_blank" rel="noopener">Seguir con mi Refugio</a>
+      <p class="n">365 días con un solo pago. No se renueva solo.<br>Lo que guardaste sigue aquí.</p>
+    </div>
+    <a class="m" id="f-mes" target="_blank" rel="noopener">Prefiero pagar mes a mes: <span data-p="mes">2 USD</span></a>
+    <button class="g" id="f-salir">Entrar con otro correo</button>
+  </div>
+</section>
+
 <script>/* Pantalla fija: sin agrandar ni encoger con dos dedos */['gesturestart','gesturechange','touchmove'].forEach(t=>document.addEventListener(t,e=>{if((t!=='touchmove'||e.touches.length>1)&&e.cancelable)e.preventDefault()},{passive:false}))</script>
 <script src="/config.js"></script>
 <script src="/vendor/supabase.js"></script>
@@ -154,7 +193,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   const ENTRADA_NUEVA = /access_token=|[?&]code=/.test(location.hash + location.search);
   const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const $ = id => document.getElementById(id);
-  const ver = v => ['v-cargando','v-correo','v-gracias','v-buscar','v-espera','v-codigo','v-estado','v-navegador'].forEach(x => $(x).hidden = x !== v);
+  const ver = v => ['v-cargando','v-correo','v-gracias','v-buscar','v-espera','v-codigo','v-estado','v-navegador'].forEach(x => $(x).hidden = x !== v) || document.body.classList.toggle('f7', v === 'v-final');
   // La app necesita guardarse en el teléfono. Si el navegador no puede, se avisa antes de entrar (si no, saldría «página no encontrada»).
   const PUEDE = 'serviceWorker' in navigator;
   document.querySelectorAll('.nav').forEach(e => e.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Safari' : 'Chrome');
@@ -220,6 +259,8 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
 
   // Precio en la moneda del país: el que cobra Hotmart (misma lectura y formato que la página de venta). Sin país o sin lectura reciente: USD.
   const PR = { mes: '2 USD', anual: '12 USD' };
+  let ESPECIAL = null; // [antes, ahora] en la moneda del país, cuando ya hay lectura de la oferta de los 7 días
+  let final = () => {};
   const PRECIO = k => '<span data-p="' + k + '" style="white-space:nowrap">' + PR[k] + '</span>';
   const ZONA = Intl.DateTimeFormat().resolvedOptions().timeZone;
   (async () => { try {
@@ -229,8 +270,11 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     const c = Z[ZONA.split('/').pop()], f = F[c]; if (!f) return;
     const j = await (await fetch('https://raw.githubusercontent.com/sanatumentte/psi-sanatumentte/precios/precios.json')).json();
     if (!(Date.now() - Date.parse(j.leido) <= 14 * 36e5) || !(j.mes.normal[c] > 0) || !(j.anual.normal[c] > 0)) return;
-    for (const k in PR) { const v = j[k].normal[c], [x, d] = (f[3] && !Number.isInteger(v) ? v.toFixed(2) : '' + Math.round(v)).split('.'); PR[k] = f[0] + x.replace(/\B(?=(\d{3})+$)/g, f[2]) + (d ? (f[2] === '.' ? ',' : '.') + d : '') + f[1]; }
+    const dar = v => { const [x, d] = (f[3] && !Number.isInteger(v) ? v.toFixed(2) : '' + Math.round(v)).split('.'); return f[0] + x.replace(/\B(?=(\d{3})+$)/g, f[2]) + (d ? (f[2] === '.' ? ',' : '.') + d : '') + f[1]; };
+    for (const k in PR) PR[k] = dar(j[k].normal[c]);
+    const o7 = j.oferta7 && j.oferta7.normal && j.oferta7.normal[c]; if (o7 > 0) ESPECIAL = [PR.anual, dar(o7)];
     document.querySelectorAll('[data-p]').forEach(e => { e.textContent = PR[e.dataset.p]; });
+    final();
   } catch (e) {} })();
 
   const TEXTOS = () => ({
@@ -288,11 +332,32 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     }
     // Pagó con otro correo, o el aviso del pago aún no llega: se le pide el correo de la compra.
     if (GRACIAS && !seguir.nueva) { await sb.auth.signOut({ scope: 'local' }); inicio(); return; }
+    if (estado === 'prueba_terminada') { await verFinal(); return; }
     const [t, x] = TEXTOS()[estado] || TEXTOS().nuevo;
     $('e-titulo').textContent = t; $('e-texto').innerHTML = x;
     $('e-mes').href = C.hotmartMes || '#'; $('e-anio').href = C.hotmartAnio || '#';
     ver('v-estado');
   }
+
+  // Terminaron sus 7 días. El servidor guarda cuándo empezó la hora: no se reinicia al volver ni en otro celular.
+  const conMarca = l => { try { const o = localStorage.getItem('refugio-src'), u = new URL(l); if (/^[\w-]{1,30}$/.test(o || '')) u.searchParams.set('src', o); return u.href; } catch (e) { return l; } };
+  let tic = 0;
+  async function verFinal() {
+    let fin = 0;
+    if (C.hotmartOferta7) { try { const { data } = await sb.rpc('mi_oferta'); if (data > 0) fin = Date.now() + data * 1000; } catch (e) {} }
+    $('f-mes').href = conMarca(C.hotmartMes);
+    final = () => {
+      const q = Math.max(0, Math.ceil((fin - Date.now()) / 1000)), hay = q > 0, [antes, ahora] = hay ? ESPECIAL || ['12 USD', '9 USD'] : ['', PR.anual];
+      $('f-reloj').hidden = $('f-antes').hidden = !hay;
+      $('f-min').textContent = String(Math.floor(q / 60)).padStart(2, '0'); $('f-seg').textContent = String(q % 60).padStart(2, '0');
+      if ($('f-precio').textContent !== ahora) $('f-precio').textContent = ahora;
+      $('f-precio').classList.toggle('l', ahora.length > 8); $('f-antes').textContent = antes;
+      const l = conMarca(hay ? C.hotmartOferta7 : C.hotmartUnico); if ($('f-anio').href !== l) $('f-anio').href = l;
+      if (!hay) clearInterval(tic);
+    };
+    clearInterval(tic); tic = setInterval(() => final(), 1000); final(); ver('v-final'); scrollTo(0, 0);
+  }
+  $('f-salir').onclick = async () => { clearInterval(tic); await sb.auth.signOut(); ver('v-correo'); };
 
   // Quien acaba de pagar recibe una llave de un solo uso. null: no hubo respuesta.
   async function pedirLlave(email) {
