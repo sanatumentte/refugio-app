@@ -72,7 +72,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
     <button class="btn" id="b-enviar">Entrar a mi Refugio</button>
     <div class="msg" id="m-correo"></div>
-    <div class="nuevo"><span>¿Primera vez en Refugio Diario?</span><a class="btn2" id="b-gratis" target="_blank" rel="noopener">Empezar por 2 USD al mes</a></div>
+    <div class="nuevo"><span>¿Primera vez en Refugio Diario?</span><a class="btn2" id="b-gratis" target="_blank" rel="noopener"><span>Empezar por <span data-p="mes">2 USD</span> al mes</span></a></div>
   </section>
 
   <!-- 1b. Al volver del pago (?gracias): entra con el correo de la compra, sin esperar un código -->
@@ -128,8 +128,8 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     <button class="volver" data-volver>← Volver</button>
     <h2 id="e-titulo"></h2>
     <p id="e-texto"></p>
-    <a class="btn" id="e-mes" target="_blank" rel="noopener">2 USD al mes</a>
-    <a class="btn2" id="e-anio" target="_blank" rel="noopener">12 USD al año</a>
+    <a class="btn" id="e-mes" target="_blank" rel="noopener"><span><span data-p="mes">2 USD</span> al mes</span></a>
+    <a class="btn2" id="e-anio" target="_blank" rel="noopener"><span><span data-p="anual">12 USD</span> al año</span></a>
     <button class="link" id="b-salir">Entrar con otro correo</button>
   </section>
 
@@ -218,12 +218,27 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
   function avisar(k) { const a = $('aviso'); a.textContent = AVISOS[k] || ''; a.hidden = !AVISOS[k]; }
   const q = new URLSearchParams(location.search).get('aviso'); if (q) avisar(q);
 
-  const TEXTOS = {
+  // Precio en la moneda del país: el que cobra Hotmart (misma lectura y formato que la página de venta). Sin país o sin lectura reciente: USD.
+  const PR = { mes: '2 USD', anual: '12 USD' };
+  const PRECIO = k => '<span data-p="' + k + '" style="white-space:nowrap">' + PR[k] + '</span>';
+  const ZONA = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  (async () => { try {
+    const Z = {}, V = { CO: 'Bogota', PE: 'Lima', BO: 'La_Paz', GT: 'Guatemala', CR: 'Costa_Rica', PY: 'Asuncion', UY: 'Montevideo', DO: 'Santo_Domingo', HN: 'Tegucigalpa', CL: 'Santiago Punta_Arenas Coyhaique Easter', ES: 'Madrid Canary Ceuta', AR: 'Buenos_Aires Cordoba Salta Jujuy Tucuman Catamarca La_Rioja San_Juan Mendoza San_Luis Rio_Gallegos Ushuaia', MX: 'Mexico_City Cancun Merida Monterrey Matamoros Chihuahua Ciudad_Juarez Ojinaga Mazatlan Bahia_Banderas Hermosillo Tijuana' };
+    for (const c in V) V[c].split(' ').forEach(z => Z[z] = c);
+    const F = { CO: ['$', ' COP', '.', 0], PE: ['S/ ', '', ',', 2], MX: ['$', ' MXN', ',', 2], CL: ['$', ' CLP', '.', 0], BO: ['Bs ', '', '.', 2], GT: ['Q ', '', ',', 2], ES: ['€', '', '.', 2], AR: ['$', ' ARS', '.', 0], CR: ['₡', '', '.', 0], PY: ['₲ ', '', '.', 0], UY: ['$', ' UYU', '.', 0], DO: ['RD$', '', ',', 0], HN: ['L ', '', ',', 0] };
+    const c = Z[ZONA.split('/').pop()], f = F[c]; if (!f) return;
+    const j = await (await fetch('https://raw.githubusercontent.com/sanatumentte/psi-sanatumentte/precios/precios.json')).json();
+    if (!(Date.now() - Date.parse(j.leido) <= 14 * 36e5) || !(j.mes.normal[c] > 0) || !(j.anual.normal[c] > 0)) return;
+    for (const k in PR) { const v = j[k].normal[c], [x, d] = (f[3] && !Number.isInteger(v) ? v.toFixed(2) : '' + Math.round(v)).split('.'); PR[k] = f[0] + x.replace(/\B(?=(\d{3})+$)/g, f[2]) + (d ? (f[2] === '.' ? ',' : '.') + d : '') + f[1]; }
+    document.querySelectorAll('[data-p]').forEach(e => { e.textContent = PR[e.dataset.p]; });
+  } catch (e) {} })();
+
+  const TEXTOS = () => ({
     nuevo: ['Aún no tienes acceso', 'Este correo todavía no tiene Refugio Diario. Elige tu plan y recorre el Camino a tu ritmo.'],
-    vencido: ['Te estábamos esperando', 'Tu suscripción terminó. Lo que guardaste sigue aquí. Si quieres volver a tu refugio, puedes seguir por 2 USD al mes o 12 USD al año.'],
-    anio_terminado: ['Tu año de regalo terminó', 'Lo que guardaste sigue aquí. Si quieres seguir en tu refugio, puedes quedarte por 2 USD al mes o 12 USD al año.'],
-    regalo_terminado: ['Gracias por caminar este tiempo', 'Tu acceso de regalo terminó junto con tu proceso. Gracias por caminar este tiempo. Si quieres seguir con tu refugio, puedes quedarte por 2 USD al mes o 12 USD al año.']
-  };
+    vencido: ['Te estábamos esperando', 'Tu suscripción terminó. Lo que guardaste sigue aquí. Si quieres volver a tu refugio, puedes seguir por ' + PRECIO('mes') + ' al mes o ' + PRECIO('anual') + ' al año.'],
+    anio_terminado: ['Tu año de regalo terminó', 'Lo que guardaste sigue aquí. Si quieres seguir en tu refugio, puedes quedarte por ' + PRECIO('mes') + ' al mes o ' + PRECIO('anual') + ' al año.'],
+    regalo_terminado: ['Gracias por caminar este tiempo', 'Tu acceso de regalo terminó junto con tu proceso. Gracias por caminar este tiempo. Si quieres seguir con tu refugio, puedes quedarte por ' + PRECIO('mes') + ' al mes o ' + PRECIO('anual') + ' al año.']
+  });
 
   // Protección básica
   document.addEventListener('contextmenu', e => { if (!e.target.closest('.dir')) e.preventDefault(); });
@@ -256,6 +271,7 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     let estado = 'activo';
     if (navigator.onLine) {
       const { data, error } = await sb.rpc('mi_estado');
+      sb.rpc('mi_zona', { z: ZONA }).then(() => {}, () => {});
       if (error) { $('m-correo').textContent = 'No pudimos revisar tu acceso. Intenta de nuevo.'; ver('v-correo'); return; }
       estado = data;
     }
@@ -272,8 +288,8 @@ input.codigo{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:70
     }
     // Pagó con otro correo, o el aviso del pago aún no llega: se le pide el correo de la compra.
     if (GRACIAS && !seguir.nueva) { await sb.auth.signOut({ scope: 'local' }); inicio(); return; }
-    const [t, x] = TEXTOS[estado] || TEXTOS.nuevo;
-    $('e-titulo').textContent = t; $('e-texto').textContent = x;
+    const [t, x] = TEXTOS()[estado] || TEXTOS().nuevo;
+    $('e-titulo').textContent = t; $('e-texto').innerHTML = x;
     $('e-mes').href = C.hotmartMes || '#'; $('e-anio').href = C.hotmartAnio || '#';
     ver('v-estado');
   }
