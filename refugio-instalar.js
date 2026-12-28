@@ -1,17 +1,18 @@
 /* Aviso «Lleva tu Refugio contigo» y pasos para instalar en Android y iPhone (aprobado por Camila 2026-12-11, REGLAS 5 · 1c).
    Pasos con dibujos que se mueven y «Copiar enlace»: aprobado por Camila 2026-12-27.
-   Sale al entrar por primera vez; con «Ahora no» vuelve a los 3 días, máximo 2 veces más. Nunca en computador ni si ya está instalada. */
+   En el celular no deja seguir hasta instalarla (Camila 2026-12-28); quien no pueda entra por 24 horas desde «No pude instalarla». Nunca en computador ni si ya está instalada. */
 (function () {
-  const CLAVE = 'refugio-instalar', DIAS = 3, MAX = 3;
+  const CLAVE = 'refugio-instalar', PAUSA = 864e5;
   const UA = navigator.userAgent;
   const cel = /iPhone|iPod/.test(UA) ? 'iphone' : /Android/.test(UA) ? 'android' : null;
   const safari = cel === 'iphone' && /Version\/[\d.]+.*Safari/.test(UA) && !/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|GSA\/|DuckDuckGo|Instagram|FBA[NV]|TikTok|musical_ly|Line\//.test(UA);
   const dentro = cel === 'android' && /Instagram|FBA[NV]|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/.test(UA);
-  const afuera = cel === 'iphone' ? !safari : dentro; // hay que pasar primero a Safari o Chrome
+  const chromeI = cel === 'iphone' && /CriOS/.test(UA); // Chrome en iPhone también deja instalar
+  const afuera = cel === 'iphone' ? !safari && !chromeI : dentro; // hay que pasar primero a Safari o Chrome
   const NAV = cel === 'iphone' ? 'Safari' : 'Chrome';
   const instalada = () => navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia('(display-mode: ' + m + ')').matches);
 
-  let E = { n: 0, ultima: 0, hecho: 0 };
+  let E = { salida: 0, hecho: 0 };
   try { Object.assign(E, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch (e) {}
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} };
 
@@ -87,6 +88,11 @@
   // iPhone con la barra de siempre: atrás, adelante, compartir, favoritos y pestañas
   const gris = 'fill="none" stroke="#8a7a6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
   const barraF = R(0, 704, 380, 96, 0, '#FFFDF7') + `<path d="M44 742l-11 12 11 12M106 742l11 12-11 12" ${gris}/>` + comp(190, 755) + `<path d="M266 744c-5-3-11-3-15-2v23c4-1 10-1 15 2 5-3 11-3 15-2v-23c-4-1-10-1-15 2zM266 744v23M334 749h17v17h-17zM340 749v-6h17v17h-6" ${gris}/>`;
+  // Chrome en iPhone, barra arriba: cuadrado con flecha a la izquierda y 3 puntitos a la derecha (captura de Camila 2026-12-28)
+  const barraT = sitio(110) + R(0, 0, 380, 110, 0, '#FFFDF7') + HORA + comp(34, 82) + R(66, 54, 248, 46, 23, '#EFE6DB') + T(190, 83, URLT, 16, 600, '#3A2A22', 'middle') + puntos(346, 77, 0);
+  // iPhone con las rayitas a la izquierda de la dirección (capturas de Camila 2026-12-28)
+  const rayas = (x, y) => `<path d="M${x - 13} ${y - 9}h26M${x - 13} ${y}h26M${x - 13} ${y + 9}h15" fill="none" stroke="#3A2A22" stroke-width="3.6" stroke-linecap="round"/>`;
+  const barraR = R(0, 716, 380, 84, 0, '#FFFDF7') + R(16, 732, 288, 48, 24, '#EFE6DB') + rayas(46, 756) + T(160, 762, URLT, 14.5, 600, '#3A2A22', 'middle') + `<path d="M286 750a10 10 0 1 0 2 8M287 742v9h-9" fill="none" stroke="#8a7a6e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="342" cy="756" r="24" fill="#EFE6DB"/><path d="M333 751h14v14h-14zM338 751v-5h14v14h-5" fill="none" stroke="#8a7a6e" stroke-width="2.6" stroke-linejoin="round"/>`;
   const chromeA = sitio(110) + R(0, 0, 380, 110, 0, '#FFFDF7') + HORA + R(16, 54, 306, 46, 23, '#EFE6DB') + T(38, 83, URLT, 17) + puntos(350, 77, 1);
   const SOMBRA = R(0, 0, 380, 800, 0, 'rgba(30,20,15,.42)');
   const fila = (y, t, on) => R(16, y, 348, 58, 14, on ? '#F8E3A0' : '#fff') + T(34, y + 37, t, on ? 20 : 18, on ? 800 : 500);
@@ -96,22 +102,41 @@
     return g + '<g transform="translate(190 420)"><image href="/icono-512.png" x="-60" y="-60" width="120" height="120" clip-path="url(#ri-ico)"/>' + R(-62, 72, 124, 36, 18, 'rgba(18,63,75,.8)') + T(0, 98, 'Refugio', 22, 700, '#fff', 'middle') + '</g>';
   };
   const FIN = { fin: 1, c: ['¡Listo!', 'Ya la tienes'], s: 'Tócala para entrar cada día', p: inicio, b: [190, 420, 128, 128] };
-  const BAJA = { c: ['Baja y toca', '«Agregar a inicio»'], s: 'Desliza el dedo hacia arriba', baja: 230, p: () => sitio(0) + SOMBRA + R(0, 170, 380, 650, 30, '#F5EFE7') + '<g clip-path="url(#ri-hoja)"><g class="lista">' + [60, 147, 234, 321].map(x => `<circle cx="${x}" cy="340" r="30" fill="#E3D6C7"/>`).join('') + fila(430, 'Copiar') + fila(498, 'Agregar a favoritos') + fila(566, 'Buscar en la página') + fila(634, 'Imprimir') + fila(702, 'Agregar a inicio', 1) + '<path d="M318 718h26v26h-26zM331 724v14M324 731h14" fill="none" stroke="#3A2A22" stroke-width="2.6" stroke-linejoin="round"/></g></g><image href="/icono-512.png" x="20" y="188" width="50" height="50"/>' + T(84, 220, 'Refugio Diario', 19, 700), b: [190, 501, 348, 58] };
+  /* iPhone nuevo: la hoja de compartir esconde «Agregar a Inicio» detrás de «Ver más» */
+  const cabeza = y => R(0, y, 380, 830 - y, 30, '#F5EFE7') + `<image href="/icono-512.png" x="20" y="${y + 18}" width="50" height="50"/>` + T(84, y + 50, 'Refugio Diario', 19, 700);
+  const redondos = (y, mas) => [['Copiar', 'M-6-10h14v16h-14zM-6-5h-5v16h14v-5'], ['Marcadores', 'M-7-11h14v22l-7-6-7 6z'], ['Lecturas', 'M-13 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M1 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0'], mas ? ['Ver más', 'M-10-5L0 5 10-5'] : ['Ver menos', 'M-10 5L0-5 10 5']].map(([t, d], i) => { const x = 52 + i * 92, on = mas && i === 3; return `<circle cx="${x}" cy="${y}" r="31" fill="${on ? '#F8E3A0' : '#E3D6C7'}"/><path transform="translate(${x} ${y})" d="${d}" fill="none" stroke="#3A2A22" stroke-width="${on ? 4 : 2.6}" stroke-linecap="round" stroke-linejoin="round"/>` + T(x, y + 54, t, on ? 17 : 13.5, on ? 800 : 500, '#3A2A22', 'middle'); }).join('');
+  const MAS = { c: ['Toca', '«Ver más»'], s: 'La flechita hacia abajo', p: () => sitio(0) + SOMBRA + cabeza(430) + [0, 1, 2, 3].map(i => `<circle cx="${52 + i * 92}" cy="566" r="31" fill="#E7DCCF"/>` + R(30 + i * 92, 608, 44, 9, 4, '#E7DCCF')).join('') + R(16, 638, 348, 2, 1, '#E3D6C7') + redondos(688, 1), b: [328, 688, 66, 66], m: [330, 750] };
+  const LISTA = { c: ['Toca', '«Agregar a Inicio»'], s: 'Si no lo ves, baja un poco', p: () => sitio(0) + SOMBRA + cabeza(170) + redondos(300, 0) + fila(386, 'Agregar marcador a…') + fila(454, 'Agregar a Favoritos') + fila(522, 'Buscar en la página') + fila(590, 'Agregar a Inicio', 1) + '<path d="M318 606h26v26h-26zM331 612v14M324 619h14" fill="none" stroke="#3A2A22" stroke-width="2.6" stroke-linejoin="round"/>' + fila(658, 'Marcado') + fila(726, 'Imprimir'), b: [190, 619, 348, 58] };
   // b: centro, ancho y alto de lo que se toca
   const GUIAS = { android: [
     { c: ['Toca los', '3 puntitos'], s: 'Arriba, a la derecha', p: () => chromeA, b: [350, 77, 52, 56] },
     { c: ['Toca', '«Instalar…»'], s: 'O «Agregar a la pantalla principal»', p: () => chromeA + R(62, 112, 306, 420, 18, '#fff', 'stroke="#D9BFA9"') + lineas(92, 148, 4, 54) + R(70, 340, 290, 76, 14, '#F8E3A0') + T(90, 372, 'Instalar y crear', 20, 800) + T(90, 398, 'acceso directo', 20, 800) + lineas(92, 448, 2, 50), b: [215, 378, 290, 76] },
     { c: ['Toca', '«Instalar»'], s: 'Y espera unos segundos', p: () => chromeA + SOMBRA + R(24, 270, 332, 250, 26, '#fff') + T(48, 316, 'Instalar aplicación', 22, 800) + '<image href="/icono-512.png" x="48" y="342" width="68" height="68"/>' + T(132, 372, 'Refugio', 21, 700) + T(132, 398, URLT, 14, 500, '#6E5A4E') + T(84, 484, 'Cancelar', 18, 600, '#8a7a6e') + R(208, 454, 128, 48, 24, '#165A6C') + T(272, 485, 'Instalar', 20, 800, '#fff', 'middle'), b: [272, 478, 128, 48] },
     FIN
+  ], rayas: [
+    { c: ['Toca las', 'rayitas'], s: 'Abajo, a la izquierda', p: () => sitio(0) + barraR, b: [46, 756, 50, 46] },
+    { c: ['Toca', '«Compartir»'], s: 'Es la primera de la lista', p: () => sitio(0) + barraR + R(16, 330, 250, 376, 26, '#fff', 'stroke="#D9BFA9"') + R(26, 342, 230, 58, 16, '#F8E3A0') + comp(54, 373) + T(82, 378, 'Compartir', 21, 800) + lineas(54, 434, 4, 50) + lineas(54, 634, 1, 50), b: [141, 371, 230, 58] },
+    MAS,
+    LISTA,
+    { c: ['Toca', '«Agregar»'], s: 'Arriba, a la derecha', p: () => R(0, 0, 380, 800, 0, '#F5EFE7') + HORA + T(18, 86, 'Cancelar', 18, 500, '#8a7a6e') + R(258, 60, 108, 42, 21, '#165A6C') + T(312, 87, 'Agregar', 19, 800, '#fff', 'middle') + R(16, 130, 348, 96, 18, '#fff') + '<image href="/icono-512.png" x="30" y="146" width="64" height="64"/>' + T(112, 186, 'Refugio', 22, 700) + R(16, 244, 348, 64, 18, '#fff') + T(32, 283, 'Abrir como app web', 18, 500) + R(296, 260, 54, 32, 16, '#3FA35B') + '<circle cx="334" cy="276" r="13" fill="#fff"/>', b: [312, 81, 108, 42] },
+    FIN
   ], puntos: [
     { c: ['Toca los', '3 puntitos'], s: 'Abajo, a la derecha', p: () => sitio(0) + barraI, b: [342, 756, 54, 54] },
     { c: ['Toca', '«Compartir»'], s: 'Es el cuadrado con la flecha', p: () => sitio(0) + barraI + R(110, 420, 256, 276, 26, '#fff', 'stroke="#D9BFA9"') + R(120, 432, 236, 58, 16, '#F8E3A0') + comp(148, 463) + T(176, 468, 'Compartir', 21, 800) + lineas(148, 524, 3, 56), b: [238, 461, 236, 58] },
-    BAJA,
+    MAS,
+    LISTA,
     { c: ['Toca', '«Agregar»'], s: 'Arriba, a la derecha', p: () => R(0, 0, 380, 800, 0, '#F5EFE7') + HORA + T(18, 86, 'Cancelar', 18, 500, '#8a7a6e') + R(258, 60, 108, 42, 21, '#165A6C') + T(312, 87, 'Agregar', 19, 800, '#fff', 'middle') + R(16, 130, 348, 96, 18, '#fff') + '<image href="/icono-512.png" x="30" y="146" width="64" height="64"/>' + T(112, 186, 'Refugio', 22, 700) + R(16, 244, 348, 64, 18, '#fff') + T(32, 283, 'Abrir como app web', 18, 500) + R(296, 260, 54, 32, 16, '#3FA35B') + '<circle cx="334" cy="276" r="13" fill="#fff"/>', b: [312, 81, 108, 42] },
     FIN
   ], flecha: [
     { c: ['Toca el cuadrado', 'con la flecha'], s: 'Abajo, en el centro', p: () => sitio(0) + barraF, b: [190, 754, 58, 58] },
-    BAJA,
+    { ...MAS, s: 'Si no lo ves, sigue al otro paso' },
+    LISTA,
+    { c: ['Toca', '«Agregar»'], s: 'Arriba, a la derecha', p: () => R(0, 0, 380, 800, 0, '#F5EFE7') + HORA + T(18, 86, 'Cancelar', 18, 500, '#8a7a6e') + R(258, 60, 108, 42, 21, '#165A6C') + T(312, 87, 'Agregar', 19, 800, '#fff', 'middle') + R(16, 130, 348, 96, 18, '#fff') + '<image href="/icono-512.png" x="30" y="146" width="64" height="64"/>' + T(112, 186, 'Refugio', 22, 700), b: [312, 81, 108, 42] },
+    FIN
+  ], chrome: [
+    { c: ['Toca el cuadrado', 'con la flecha'], s: 'Arriba, a la izquierda', p: () => barraT, b: [34, 77, 50, 54] },
+    { ...MAS, s: 'Si no lo ves, sigue al otro paso' },
+    LISTA,
     { c: ['Toca', '«Agregar»'], s: 'Arriba, a la derecha', p: () => R(0, 0, 380, 800, 0, '#F5EFE7') + HORA + T(18, 86, 'Cancelar', 18, 500, '#8a7a6e') + R(258, 60, 108, 42, 21, '#165A6C') + T(312, 87, 'Agregar', 19, 800, '#fff', 'middle') + R(16, 130, 348, 96, 18, '#fff') + '<image href="/icono-512.png" x="30" y="146" width="64" height="64"/>' + T(112, 186, 'Refugio', 22, 700), b: [312, 81, 108, 42] },
     FIN
   ] };
@@ -130,7 +155,7 @@
   function mover() {
     cancelAnimationFrame(reloj);
     const e = GUIA[paso], svg = capa.querySelector('.esc svg'), mano = svg.querySelector('.mano'), aro = svg.querySelector('.aro'), lista = svg.querySelector('.lista');
-    const [x, y, w, h] = e.b, fx = x + w * .34, fy = y + h * .38, t0 = performance.now(), dur = e.baja ? 6 : 4;
+    const [x, y, w, h] = e.b, [fx, fy] = e.m || [x + w * .34, y + h * .38], t0 = performance.now(), dur = e.baja ? 6 : 4;
     const pon = q => {
       const d = e.baja ? .5 : .1, llega = suave((q - d) / .16);
       if (lista) lista.setAttribute('transform', `translate(0 ${-e.baja * suave((q - .1) / .36)})`);
@@ -160,16 +185,17 @@
     const op = (k, d, t, w) => `<button class="caja op" data-ri="barra" data-b="${k}"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#EFE6DB"/>${d}</svg><span>${t}<small>${w}</small></span></button>`;
     pintar(`<div class="bg b"></div><div class="velo c"></div><div class="pan cop">
       <h2 id="ri-t" tabindex="-1">Mira la <mark>parte de abajo</mark> de tu iPhone. ¿Cuál ves?</h2>
+      ${op('rayas', rayas(32, 32), 'Unas rayitas', 'A la izquierda')}
       ${op('flecha', comp(32, 34), 'Un cuadrado con una flecha', 'En el centro')}
       ${op('puntos', puntos(32, 32, 0), 'Tres puntitos', 'A la derecha')}
-      <button class="btn2" data-ri="enlace">No veo ninguno de los dos</button>
+      <button class="btn2" data-ri="enlace">No veo ninguno</button>
       <button class="btn2" data-ri="volver">← Volver</button></div>`);
   }
   function guia(b) {
-    if (cel === 'iphone' && !b) return elegir();
-    GUIA = GUIAS[b || 'android'];
+    if (cel === 'iphone' && !chromeI && !b) return elegir();
+    GUIA = GUIAS[chromeI ? 'chrome' : b || 'android'];
     pintar(`<div class="bg b"></div><div class="velo c"></div><div class="pan gui">
-      <button class="vol" data-ri="${cel === 'iphone' ? 'guia' : 'volver'}">← Volver</button><h2 id="ri-t" tabindex="-1" aria-live="polite"></h2>
+      <button class="vol" data-ri="${cel === 'iphone' && !chromeI ? 'guia' : 'volver'}">← Volver</button><h2 id="ri-t" tabindex="-1" aria-live="polite"></h2>
       <div class="esc"></div>
       <div class="dos"><button class="btn cla" data-ri="atras">‹ Atrás</button><button class="btn sig" data-ri="sigue">Siguiente ›</button></div>
       <button class="btn2" data-ri="enlace">No me aparece esa opción</button></div>`);
@@ -178,11 +204,12 @@
   /* Abierta desde Instagram, TikTok o el correo: ahí puede no salir la opción de instalar */
   function enlace() {
     pintar(`<div class="bg b"></div><div class="velo c"></div><div class="pan cop">
-      <h2 id="ri-t" tabindex="-1">Primero, ábrela en <mark>${NAV}</mark></h2>
+      <h2 id="ri-t" tabindex="-1">${chromeI ? 'Prueba abrirla' : 'Primero, ábrela'} en <mark>${NAV}</mark></h2>
       <div class="caja"><span class="num">1</span><button class="btn" data-ri="copiar">Copiar enlace</button></div>
       <div class="caja"><span class="num">2</span><span>Abre ${NAV}${cel === 'iphone' ? ', la brújula azul' : ', el círculo de colores'}</span></div>
       <div class="caja"><span class="num">3</span><span>Deja el dedo en la barra de escribir y toca «Pegar»</span></div>
-      <button class="btn2" data-ri="guia">Ya estoy en ${NAV}, ver los pasos</button>
+      <button class="btn2" data-ri="guia">${chromeI ? 'Ver los pasos otra vez' : 'Ya estoy en ' + NAV + ', ver los pasos'}</button>
+      ${desdePerfil ? '' : '<button class="btn2" data-ri="salir">No pude instalarla, entrar por hoy</button>'}
       <button class="btn2" data-ri="volver">← Volver</button></div>`);
   }
 
@@ -197,11 +224,11 @@
       <img class="sello" src="/app/img/logo-sello-p.png" alt="Sana tu Mentte">
       <span class="ri-sal"></span><div class="tit">Tu Refugio de hoy</div><div class="fec">${f.charAt(0).toUpperCase() + f.slice(1)}</div>
       <div class="hoja"><div class="ic"><img src="/icono-192.png" alt=""><h2 id="ri-t" tabindex="-1">Lleva tu Refugio <mark>contigo</mark></h2></div>
-      <p>Instálalo en tu celular y ábrelo con un toque, como cualquier app. No ocupa espacio y no tienes que buscar el enlace cada vez.</p>
+      <p>Instálalo en tu celular y ábrelo con un toque, como cualquier app. <b>Es el último paso para entrar</b> y solo se hace una vez.</p>
       <div class="ben"><div>${ico(TEL)}Un toque para entrar</div>
       <div>${ico('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>')}Audios sin internet</div>
       <div>${ico('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>')}Tu versículo cada día</div></div>
-      <button class="btn" data-ri="ver">Ver cómo instalarlo</button><button class="btn2" data-ri="no">Ahora no</button></div></div>`;
+      <button class="btn" data-ri="ver">Ver cómo instalarlo</button></div></div>`;
   }
   function pintar(html) {
     if (!capa) {
@@ -216,11 +243,18 @@
     capa.querySelector('#ri-t').focus({ preventScroll: true });
   }
   function cerrar() { if (!capa) return; capa.remove(); capa = null; if (foco && foco.isConnected) foco.focus({ preventScroll: true }); }
-  function listo() {
-    E.hecho = 1; guardar();
-    const estaba = !!capa; cerrar();
-    try { if (estaba && V.screen !== 'inicio') { V.tab = 'inicio'; V.screen = 'inicio'; V.p = null; V.back = []; render(); } else if (V.screen === 'perfil') same(); } catch (e) {}
+  /* Ya instalada, pero sigue en el navegador: se le pide abrirla desde su ícono */
+  function abrela() {
+    pintar(`<div class="bg b"></div><div class="velo c"></div><div class="pan cop">
+      <img src="/icono-192.png" alt="" width="112" height="112" style="align-self:center;border-radius:26px;margin-bottom:18px;box-shadow:0 4px 14px rgba(0,0,0,.2)">
+      <h2 id="ri-t" tabindex="-1">Ahora <mark>ábrela desde su ícono</mark></h2>
+      <div class="caja"><span class="num">1</span><span>Sal de esta página</span></div>
+      <div class="caja"><span class="num">2</span><span>Busca «Refugio» entre tus apps y tócala</span></div>
+      <button class="btn2" data-ri="guia">Ver los pasos otra vez</button>
+      <button class="btn2" data-ri="enlace">No pude instalarla</button>
+      ${desdePerfil ? '<button class="btn2" data-ri="volver">← Volver</button>' : ''}</div>`);
   }
+  function listo() { if (!cel) return; E.hecho = 1; guardar(); abrela(); }
   async function abrirVentana() {
     const v = ventana; ventana = null; // Chrome solo deja usarla una vez
     try { await v.prompt(); const r = await v.userChoice; if (r.outcome === 'accepted') listo(); } catch (e) { guia(); }
@@ -235,7 +269,7 @@
     const b = e.target.closest('[data-ri]'); if (!b) return;
     const a = b.dataset.ri;
     if (a === 'ver') ver();
-    else if (a === 'no') cerrar();
+    else if (a === 'salir') { E.salida = Date.now(); guardar(); cerrar(); }
     else if (a === 'volver') { if (desdePerfil) cerrar(); else pintar(avisoHTML()); }
     else if (a === 'hecho') listo();
     else if (a === 'copiar') copiar(b);
@@ -248,11 +282,9 @@
 
   /* ¿Toca mostrarlo? Solo en Hoy, sin nada encima y sin audio */
   function revisar() {
-    if (!cel || capa || instalada() || E.hecho || E.n >= MAX || document.hidden) return;
-    if (E.n && Date.now() - E.ultima < DIAS * 864e5) return;
+    if (!cel || capa || instalada() || document.hidden || Date.now() - E.salida < PAUSA) return;
     try { if (V.screen !== 'inicio' || V.sheet || V.celeb != null || V.nameEdit || document.querySelector('.tour') || (window._sonando && window._sonando())) return; } catch (e) { return; }
-    E.n++; E.ultima = Date.now(); guardar();
-    desdePerfil = false; pintar(avisoHTML());
+    desdePerfil = false; if (E.hecho) abrela(); else pintar(avisoHTML());
   }
   document.addEventListener('DOMContentLoaded', revisar);
   document.addEventListener('visibilitychange', revisar);
