@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">
-<title>Mis regalos</title>
+<title>Página privada</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icono-192.png"><link rel="apple-touch-icon" href="/icono-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -20,9 +20,9 @@ li i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;ba
 #msg{font-weight:700;padding:12px 16px;border-radius:14px;background:#FFFDF7;color:#9B2F1E}#msg:empty{display:none}
 :focus-visible{outline:3px solid #E9B949;outline-offset:3px}
 </style></head><body><main>
-<h1>Regala un Refugio</h1>
-<p class="cj">Un año completo, con el juego, el cofre y tu carta. <b>Sin cobro.</b></p>
-<form id="fcl" class="cj" hidden><label>Tu clave de regalos<input id="cla" type="password" autocomplete="off" required></label><p>Solo se pide una vez en este equipo.</p><button>Entrar</button></form>
+<h1 id="tit">Página privada</h1>
+<p id="txt" class="cj" hidden>Un año completo, con el juego, el cofre y tu carta. <b>Sin cobro.</b></p>
+<form id="fcl" class="cj" hidden><label>Clave<input id="cla" type="password" autocomplete="off" required></label><button>Entrar</button></form>
 <button id="crear" type="button" hidden>Crear un regalo nuevo</button>
 <p id="msg" role="status"></p>
 <section id="mios" hidden><h2>Los que ya hiciste</h2><ul id="lis"></ul></section>
@@ -40,25 +40,26 @@ if(top===self&&location.hash.startsWith('#k=')){try{const v=decodeURIComponent(l
 history.replaceState(null,'',location.pathname);
 const codigo=t=>{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(6,8)};
 const msg=t=>$('msg').textContent=t;
-function pintar(){const hay=top===self&&!!clave();$('fcl').hidden=hay||top!==self;$('crear').hidden=$('cel').hidden=!hay;if(!hay)$('mios').hidden=$('cqr').hidden=true}
+let buena=false;
+function pintar(){const hay=top===self&&buena&&!!clave();$('fcl').hidden=hay||top!==self;$('crear').hidden=$('cel').hidden=$('txt').hidden=!hay;$('tit').textContent=hay?'Regala un Refugio':'Página privada';document.title=hay?'Mis regalos':'Página privada';if(!hay)$('mios').hidden=$('cqr').hidden=true}
 async function pide(propio){
  const r=await fetch(REFUGIO.url+'/functions/v1/regalo',{method:'POST',headers:{'content-type':'application/json','x-clave':clave()},body:JSON.stringify({propio})}),j=await r.json().catch(()=>({}));
- if(r.status===401&&j.error==='clave'){guardar('');pintar();msg('Esa clave no es la correcta. Escríbela de nuevo.');return null}
+ if(r.status===401&&j.error==='clave'){guardar('');buena=false;pintar();msg('Esa clave no es la correcta. Escríbela de nuevo.');return null}
  if(!r.ok||!j.ok)throw 0;return j}
 const E={pagado:['Sin preparar','Falta el nombre y tu carta','#nombres'],listo:['','Listo, aún no lo abre','#elegir'],activado:['','Ya lo abrió','#gracias']};
 async function lista(){
  if(!clave()||top!==self)return;
- try{const j=await pide('lista');if(!j)return;
+ try{const j=await pide('lista');if(!j)return;buena=true;msg('');pintar();
   $('lis').replaceChildren(...j.regalos.map(g=>{const e=E[g.estado]||E.pagado,li=document.createElement('li'),a=document.createElement('a'),i=document.createElement('i'),s=document.createElement('span'),m=document.createElement('small'),f=document.createElement('span');
    a.href='/regalar/?r='+g.llave+e[2];i.textContent=g.estado==='pagado'?'…':'✓';s.textContent=g.nombre?'Para '+g.nombre:e[0]||'Regalo';m.textContent=e[1];f.textContent='›';s.append(m);a.append(i,s,f);li.append(a);return li}));
   $('mios').hidden=!j.regalos.length}
  catch(_){msg('No se pudo cargar tu lista. Revisa tu internet y vuelve a abrir la página.')}}
-$('fcl').onsubmit=e=>{e.preventDefault();const v=$('cla').value.trim();if(!v)return;guardar(v);$('cla').value='';msg('');pintar();lista()};
+$('fcl').onsubmit=e=>{e.preventDefault();const v=$('cla').value.trim();if(!v)return;guardar(v);$('cla').value='';msg('Un momento…');lista()};
 $('crear').onclick=async()=>{const b=$('crear');b.disabled=true;b.textContent='Creando tu regalo…';msg('');
  try{const j=await pide('crear');if(j){location.href='/regalar/?r='+j.llave+'#nombres';return}}catch(_){msg('No se pudo crear. Revisa tu internet y toca de nuevo.')}
  b.disabled=false;b.textContent='Crear un regalo nuevo'};
 addEventListener('pageshow',e=>{if(e.persisted){$('crear').disabled=false;$('crear').textContent='Crear un regalo nuevo';lista()}});
 $('cel').onclick=()=>{const v=$('cqr').hidden;$('cqr').hidden=!v;if(v){$('qr').src=codigo(location.origin+location.pathname+'#k='+encodeURIComponent(clave()));$('cqr').scrollIntoView({behavior:'smooth',block:'center'})}};
-pintar();lista();
+if(clave()&&top===self){msg('Un momento…');lista()}else pintar();
 }
 </script></body></html>
