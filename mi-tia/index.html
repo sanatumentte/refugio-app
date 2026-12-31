@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><link rel="icon" href="/icono-192.png"><link rel="apple-touch-icon" href="/icono-192.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Regala un Refugio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(rgba(9,32,52,.12),rgba(9,32,52,.62)),url(/regalar/img/portada.jpg) center/cover fixed #0D2C4A;color:#FFFDF7;font:500 17px/1.5 Montserrat,sans-serif}
+main{max-width:440px;margin:0 auto;padding:36px 20px 40px}h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.15;margin:0;text-shadow:0 2px 14px rgba(5,20,34,.8)}h1{font-size:36px}h2{font-size:24px;margin:34px 0 12px}
+.cj{background:rgba(9,32,52,.86);border:2px solid #DABB81;border-radius:20px;padding:18px;margin-top:20px}p{margin:10px 0 0}b.o{color:#FFE1A0}
+label{display:block;font-weight:700;margin-top:14px}label:first-child{margin-top:0}input{width:100%;min-height:52px;margin-top:8px;padding:0 14px;border:1px solid #D9BFA9;border-radius:12px;background:#FFFDF7;color:#3A2A22;font:500 16px Montserrat,sans-serif}
+.n{display:flex;align-items:center;justify-content:space-between;margin-top:12px}.n button{width:58px;height:58px;border-radius:50%;border:0;background:#DABB81;color:#123F4B;font:700 28px Montserrat,sans-serif;cursor:pointer}.n output{font:600 48px "Playfair Display",Georgia,serif}
+.t{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid #DABB81}.t b{font-size:24px;color:#FFE1A0}
+.b{width:100%;min-height:58px;margin-top:18px;border:0;border-radius:16px;background:#DABB81;color:#123F4B;font:700 18px Montserrat,sans-serif;cursor:pointer}
+.r{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-radius:18px;border:2px solid #DABB81;background:rgba(9,32,52,.86);font-weight:700;margin-top:10px}.r i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#DABB81;color:#123F4B;font-style:normal}.r small{display:block;font-weight:500;font-size:15px;color:#FFE1A0}
+[hidden]{display:none!important}a.r{color:#FFFDF7;text-decoration:none;overflow-wrap:anywhere}.b:disabled{opacity:.65}.k{border:0;background:none;color:#FFE1A0;font:700 16px Montserrat,sans-serif;text-decoration:underline;min-height:44px;padding:0;cursor:pointer}
+#msg{font-weight:700;padding:12px 16px;border-radius:14px;background:#FFFDF7;color:#9B2F1E}#msg.si{color:#165A6C}#msg:empty{display:none}:focus-visible{outline:3px solid #E9B949;outline-offset:3px}
+</style></head><body><main>
+<h1 id="tit">Un momento…</h1>
+<div id="todo" hidden>
+<p class="cj">Un año de calma y fe, con el juego, el cofre y tu carta. <b class="o">Hoy no pagas nada:</b> te llega la cuenta a fin de mes.</p>
+<form id="fo" novalidate><div class="cj"><b>¿Cuántos regalos quieres?</b>
+<div class="n"><button type="button" id="me" aria-label="Quitar uno">−</button><output id="n" aria-live="polite">1</output><button type="button" id="ma" aria-label="Agregar uno">+</button></div>
+<div class="t"><span>Pagas a fin de mes</span><b id="to"></b></div></div>
+<div class="cj" id="dat"><label>Tu nombre<input id="no" autocomplete="given-name" maxlength="80" placeholder="Tu nombre"></label><label>Tu correo<input id="co" type="email" autocomplete="email" maxlength="200" placeholder="Aquí te llegan los regalos"></label><p>Solo la primera vez. Después ya te reconoce.</p></div>
+<p class="cj" id="ya" hidden>Te llegan a <b class="o" id="yac"></b><br><button type="button" class="k" id="cb">Cambiar mi correo</button></p>
+<button class="b" id="cr">Crear mi regalo</button></form>
+<p id="msg" role="status"></p>
+<section id="mios" hidden><h2>Los que ya regalaste</h2><div id="lis"></div><p class="cj" id="deu" hidden></p></section>
+</div></main>
+<script src="/config.js"></script>
+<script>
+/* Enlace especial de la tía de Camila. Lo secreto va después de #: no llega a ningún registro del servidor. */
+{
+const $=i=>document.getElementById(i),L=location.hash.slice(1);let n=1,precio=40000,pedido='',ocupada=false;
+const pesos=v=>'$'+String(v).replace(/\B(?=(\d{3})+$)/g,'.'),msg=(t,si)=>{$('msg').textContent=t;$('msg').className=si?'si':''};
+const p=()=>{$('n').textContent=n;$('to').textContent=pesos(n*precio);$('cr').textContent=n>1?`Crear mis ${n} regalos`:'Crear mi regalo'};
+const cambia=d=>{if(ocupada)return;n=Math.min(50,Math.max(1,n+d));pedido='';p()};$('me').onclick=()=>cambia(-1);$('ma').onclick=()=>cambia(1);
+async function pide(b){const r=await fetch(REFUGIO.url+'/functions/v1/fiado',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({llave:L,...b})}),j=await r.json().catch(()=>({}));
+ if(r.status===404&&j.error==='enlace'){$('todo').hidden=true;$('tit').textContent='Este enlace no está activo. Escríbele a Camila.';return null}
+ if(r.status===400&&j.error==='correo')return j;if(!r.ok||!j.ok)throw 0;return j}
+const E={pagado:['…','Falta el nombre y tu carta','#nombres'],listo:['✓','Listo, aún no lo abre','#elegir'],activado:['✓','Ya lo abrió','#gracias']};
+function pinta(j){precio=j.precio;$('tit').textContent='Hola, tía. ¿A quién le regalas un Refugio?';$('todo').hidden=false;
+ if(j.correo){$('no').value=j.nombre||'';$('co').value=j.correo;$('yac').textContent=j.correo}$('dat').hidden=!!j.correo;$('ya').hidden=!j.correo;
+ $('lis').replaceChildren(...j.regalos.map(g=>{const e=E[g.estado]||E.pagado,a=document.createElement('a'),i=document.createElement('i'),s=document.createElement('span'),m=document.createElement('small'),f=document.createElement('span');
+  a.className='r';a.href='/regalar/?r='+g.llave+e[2];i.textContent=e[0];s.textContent=g.nombre?'Para '+g.nombre:'Sin preparar';m.textContent=e[1];f.textContent='›';s.append(m);a.append(i,s,f);return a}));
+ $('mios').hidden=!j.regalos.length;$('deu').hidden=!j.debe;$('deu').textContent='Tu cuenta va en '+pesos(j.debe)+'.';p()}
+async function ver(){const j=await pide({que:'ver'});if(j)pinta(j)}
+$('cb').onclick=()=>{$('ya').hidden=true;$('dat').hidden=false;$('co').focus()};
+$('no').oninput=$('co').oninput=()=>{pedido=''};
+$('fo').onsubmit=async e=>{e.preventDefault();if(ocupada)return;const nombre=$('no').value.trim(),correo=$('co').value.trim();
+ if(!nombre){msg('Escribe tu nombre.');$('no').focus();return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)){$('dat').hidden=false;$('ya').hidden=true;msg('Revisa tu correo: falta algo.');$('co').focus();return}
+ ocupada=true;$('cr').disabled=true;$('cr').textContent='Creando…';msg('');pedido=pedido||crypto.randomUUID();
+ try{const j=await pide({que:'crear',pedido,nombre,correo,cantidad:n});
+  if(j&&j.ok){const v=n;pedido='';n=1;msg((v>1?'Tus '+v+' regalos ya están listos. ':'Tu regalo ya está listo. ')+(j.correo?'Te los enviamos a tu correo y también están aquí abajo.':'El correo no salió, pero los tienes aquí abajo.'),true);await ver().catch(()=>{})}
+  else if(j)msg('Revisa tu correo: falta algo.')}
+ catch(_){msg('No se pudo crear. Revisa tu internet y toca de nuevo.')}
+ ocupada=false;$('cr').disabled=false;p()};
+addEventListener('pageshow',e=>{if(e.persisted)ver().catch(()=>{})});
+addEventListener('hashchange',()=>location.reload());
+ver().catch(()=>{$('tit').textContent='No se pudo abrir. Revisa tu internet y vuelve a cargar la página.'});
+}
+</script></body></html>

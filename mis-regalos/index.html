@@ -25,6 +25,8 @@ li i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;ba
 <button id="crear" type="button" hidden>Crear un regalo nuevo</button>
 <p id="msg" role="status"></p>
 <section id="mios" hidden><h2>Los que ya hiciste</h2><ul id="lis"></ul></section>
+<section id="tia" hidden><h2>El enlace de mi tía</h2><div class="cj"><p id="tde" style="margin:0"></p>
+<button id="tco" type="button">Copiar su enlace</button><button id="tpa" class="l" type="button">Ya me pagó</button><button id="tap" class="l" type="button"></button><button id="tnu" class="l" type="button"></button></div></section>
 <button id="cam" class="l" type="button" hidden>Crear mi clave</button>
 <form id="fnu" class="cj" hidden><label>Escribe tu clave nueva<input id="nu1" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label><p>Mínimo 8 letras o números. Que la recuerdes, pero que nadie la adivine.</p><label style="margin-top:14px">Escríbela otra vez<input id="nu2" type="password" autocomplete="new-password" maxlength="100" required></label><button id="gua">Guardar mi clave</button></form>
 <p id="bien" class="cj" role="status" hidden></p>
@@ -39,7 +41,7 @@ const lee=k=>{try{return localStorage.getItem(k)||''}catch(_){return ''}};
 const pase=()=>mem||lee(K)||(sinC?'':lee(C));
 const guardar=v=>{mem=v;try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(_){}};
 const msg=t=>$('msg').textContent=t;
-function pintar(){const hay=top===self&&buena&&!!pase();$('fcl').hidden=hay||top!==self;$('crear').hidden=$('cam').hidden=$('txt').hidden=!hay;$('tit').textContent=hay?'Regala un Refugio':'Página privada';document.title=hay?'Mis regalos':'Página privada';if(!hay)$('mios').hidden=$('fnu').hidden=$('bien').hidden=true}
+function pintar(){const hay=top===self&&buena&&!!pase();$('fcl').hidden=hay||top!==self;$('crear').hidden=$('cam').hidden=$('txt').hidden=!hay;$('tit').textContent=hay?'Regala un Refugio':'Página privada';document.title=hay?'Mis regalos':'Página privada';if(!hay)$('tia').hidden=$('mios').hidden=$('fnu').hidden=$('bien').hidden=true}
 async function pide(b){
  const r=await fetch(REFUGIO.url+'/functions/v1/regalo',{method:'POST',headers:{'content-type':'application/json','x-clave':b.propio==='entrar'?'':pase()},body:JSON.stringify(b)}),j=await r.json().catch(()=>({}));
  if(r.status===429){msg('Demasiados intentos. Espera 15 minutos y prueba de nuevo.');return null}
@@ -53,8 +55,21 @@ async function lista(){
  try{const j=await pide({propio:'lista'});if(!j)return;buena=true;msg('');pintar();$('cam').textContent=j.conClave?'Cambiar mi clave':'Crear mi clave';
   $('lis').replaceChildren(...j.regalos.map(g=>{const e=E[g.estado]||E.pagado,li=document.createElement('li'),a=document.createElement('a'),i=document.createElement('i'),s=document.createElement('span'),m=document.createElement('small'),f=document.createElement('span');
    a.href='/regalar/?r='+g.llave+e[2];i.textContent=g.estado==='pagado'?'…':'✓';s.textContent=g.nombre?'Para '+g.nombre:e[0]||'Regalo';m.textContent=e[1];f.textContent='›';s.append(m);a.append(i,s,f);li.append(a);return li}));
-  $('mios').hidden=!j.regalos.length}
+  $('mios').hidden=!j.regalos.length;tia({propio:'tia'})}
  catch(_){msg('No se pudo abrir. Revisa tu internet y vuelve a cargar la página.')}}
+// El enlace de su tía: cuánto debe, copiarlo, marcar el pago, apagarlo o cambiarlo
+let T=null;const pesos=n=>'$'+String(n).replace(/\B(?=(\d{3})+$)/g,'.');
+async function tia(b){
+ try{const j=await pide(b);if(!j)return false;T=j.tia;$('tia').hidden=false;const h=!!T;
+  $('tde').textContent=!h?'Regala sin pagar y a fin de mes le llega la cuenta.':T.deben?'Te debe '+pesos(T.debe)+' ('+T.deben+(T.deben>1?' regalos).':' regalo).'):T.cuantos?'Está al día.':'Todavía no ha regalado.';
+  if(h&&!T.activo)$('tde').textContent+=' El enlace está apagado.';
+  $('tco').hidden=!h||!T.activo;$('tpa').hidden=!h||!T.deben;$('tap').hidden=!h;$('tap').textContent=h&&T.activo?'Apagar el enlace':'Encender el enlace';$('tnu').textContent=h?'Cambiar el enlace':'Crear el enlace';return true}
+ catch(_){msg('No se pudo con el enlace de tu tía. Revisa tu internet y toca de nuevo.');return false}}
+const toca=(id,f)=>$(id).onclick=async()=>{const b=$(id);if(b.disabled)return;b.disabled=true;msg('');try{await f()}finally{b.disabled=false}};
+toca('tco',async()=>{const u=location.origin+'/mi-tia/#'+T.llave;try{await navigator.clipboard.writeText(u);msg('Enlace copiado. Pégalo en el chat de tu tía.')}catch(_){prompt('Copia el enlace:',u)}});
+toca('tpa',async()=>{if(confirm('¿Tu tía ya te pagó '+pesos(T.debe)+'? Su cuenta queda en cero.'))await tia({propio:'tia-pago',corte:T.corte})});
+toca('tap',async()=>{if(!T.activo||confirm('Si lo apagas, tu tía no puede crear más regalos. Los que ya hizo siguen igual. ¿Lo apagas?'))await tia({propio:'tia-enlace',cual:T.activo?'apagar':'encender'})});
+toca('tnu',async()=>{if(!T||confirm('El enlace que tiene tu tía dejará de abrir y tendrás que enviarle el nuevo. ¿Lo cambias?'))await tia({propio:'tia-enlace',cual:'nuevo'})});
 $('fcl').onsubmit=async e=>{e.preventDefault();const v=$('cla').value,b=$('ent');if(!v||b.disabled)return;b.disabled=true;msg('Un momento…');
  try{const j=await pide({propio:'entrar',mia:v});if(j){guardar(j.pase);$('cla').value='';await lista()}}catch(_){msg('No se pudo entrar. Revisa tu internet y toca de nuevo.')}b.disabled=false};
 $('cam').onclick=()=>{const v=$('fnu').hidden;$('fnu').hidden=!v;$('bien').hidden=true;msg('');if(v)$('nu1').focus()};
