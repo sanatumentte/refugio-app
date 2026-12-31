@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<title>Mis regalos</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/icono-192.png"><link rel="apple-touch-icon" href="/icono-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(rgba(9,32,52,.12),rgba(9,32,52,.62)),url(/regalar/img/portada.jpg) center/cover fixed #0D2C4A;color:#FFFDF7;font:500 17px/1.5 Montserrat,system-ui,sans-serif}
+main{width:100%;max-width:440px;margin:0 auto;padding:36px 20px 40px}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.15;margin:0;text-shadow:0 2px 14px rgba(5,20,34,.8)}h1{font-size:36px}h2{font-size:24px;margin:34px 0 12px}
+p{margin:10px 0 0}.cj{background:rgba(9,32,52,.86);border:2px solid #DABB81;border-radius:20px;padding:18px;margin-top:20px}
+button,.b{display:block;width:100%;min-height:58px;margin-top:18px;border:0;border-radius:16px;background:#DABB81;color:#123F4B;font:700 18px Montserrat,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.65;cursor:default}button.l{min-height:46px;margin-top:12px;background:rgba(9,32,52,.86);color:#FFFDF7;border:1.5px solid #DABB81;font-size:16px}
+label{display:block;font-weight:700}input{width:100%;min-height:52px;margin-top:8px;padding:0 14px;border:1px solid #D9BFA9;border-radius:12px;background:#FFFDF7;color:#3A2A22;font:500 16px Montserrat,system-ui,sans-serif}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li a{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;min-height:68px;padding:10px 14px;border-radius:18px;border:2px solid #DABB81;background:rgba(9,32,52,.86);color:#FFFDF7;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
+li i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#DABB81;color:#123F4B;font:800 19px Montserrat,Arial}li small{display:block;font-weight:500;font-size:15px;color:#FFE1A0}
+#qr{display:block;width:220px;max-width:100%;margin:16px auto 0;background:#fff;border-radius:12px;padding:10px}
+#msg{font-weight:700;padding:12px 16px;border-radius:14px;background:#FFFDF7;color:#9B2F1E}#msg:empty{display:none}
+:focus-visible{outline:3px solid #E9B949;outline-offset:3px}
+</style></head><body><main>
+<h1>Regala un Refugio</h1>
+<p class="cj">Un año completo, con el juego, el cofre y tu carta. <b>Sin cobro.</b></p>
+<form id="fcl" class="cj" hidden><label>Tu clave de regalos<input id="cla" type="password" autocomplete="off" required></label><p>Solo se pide una vez en este equipo.</p><button>Entrar</button></form>
+<button id="crear" type="button" hidden>Crear un regalo nuevo</button>
+<p id="msg" role="status"></p>
+<section id="mios" hidden><h2>Los que ya hiciste</h2><ul id="lis"></ul></section>
+<button id="cel" class="l" type="button" hidden>Usarlo también en mi celular</button>
+<div id="cqr" class="cj" hidden><b>Apunta con la cámara de tu celular.</b><p>Ábrelo y guárdalo en favoritos. No compartas este código: con él se pueden crear regalos sin pagar.</p><img id="qr" alt="Código para abrir esta página en tu celular"></div>
+</main>
+<script src="/config.js"></script><script src="/regalar/qr.js"></script>
+<script>
+/* Página privada de Camila. Usa la misma clave que Casos Clínicos (acceso-regalo); queda solo en su navegador. */
+{
+const $=i=>document.getElementById(i),K='refugio-clave-regalos';let mem='';
+const clave=()=>{try{return localStorage.getItem(K)||mem}catch(_){return mem}};
+const guardar=v=>{mem=v;try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(_){}};
+if(top===self&&location.hash.startsWith('#k=')){try{const v=decodeURIComponent(location.hash.slice(3)).trim();if(v)guardar(v)}catch(_){}}
+history.replaceState(null,'',location.pathname);
+const codigo=t=>{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(6,8)};
+const msg=t=>$('msg').textContent=t;
+function pintar(){const hay=top===self&&!!clave();$('fcl').hidden=hay||top!==self;$('crear').hidden=$('cel').hidden=!hay;if(!hay)$('mios').hidden=$('cqr').hidden=true}
+async function pide(propio){
+ const r=await fetch(REFUGIO.url+'/functions/v1/regalo',{method:'POST',headers:{'content-type':'application/json','x-clave':clave()},body:JSON.stringify({propio})}),j=await r.json().catch(()=>({}));
+ if(r.status===401&&j.error==='clave'){guardar('');pintar();msg('Esa clave no es la correcta. Escríbela de nuevo.');return null}
+ if(!r.ok||!j.ok)throw 0;return j}
+const E={pagado:['Sin preparar','Falta el nombre y tu carta','#nombres'],listo:['','Listo, aún no lo abre','#elegir'],activado:['','Ya lo abrió','#gracias']};
+async function lista(){
+ if(!clave()||top!==self)return;
+ try{const j=await pide('lista');if(!j)return;
+  $('lis').replaceChildren(...j.regalos.map(g=>{const e=E[g.estado]||E.pagado,li=document.createElement('li'),a=document.createElement('a'),i=document.createElement('i'),s=document.createElement('span'),m=document.createElement('small'),f=document.createElement('span');
+   a.href='/regalar/?r='+g.llave+e[2];i.textContent=g.estado==='pagado'?'…':'✓';s.textContent=g.nombre?'Para '+g.nombre:e[0]||'Regalo';m.textContent=e[1];f.textContent='›';s.append(m);a.append(i,s,f);li.append(a);return li}));
+  $('mios').hidden=!j.regalos.length}
+ catch(_){msg('No se pudo cargar tu lista. Revisa tu internet y vuelve a abrir la página.')}}
+$('fcl').onsubmit=e=>{e.preventDefault();const v=$('cla').value.trim();if(!v)return;guardar(v);$('cla').value='';msg('');pintar();lista()};
+$('crear').onclick=async()=>{const b=$('crear');b.disabled=true;b.textContent='Creando tu regalo…';msg('');
+ try{const j=await pide('crear');if(j){location.href='/regalar/?r='+j.llave+'#nombres';return}}catch(_){msg('No se pudo crear. Revisa tu internet y toca de nuevo.')}
+ b.disabled=false;b.textContent='Crear un regalo nuevo'};
+addEventListener('pageshow',e=>{if(e.persisted){$('crear').disabled=false;$('crear').textContent='Crear un regalo nuevo';lista()}});
+$('cel').onclick=()=>{const v=$('cqr').hidden;$('cqr').hidden=!v;if(v){$('qr').src=codigo(location.origin+location.pathname+'#k='+encodeURIComponent(clave()));$('cqr').scrollIntoView({behavior:'smooth',block:'center'})}};
+pintar();lista();
+}
+</script></body></html>
