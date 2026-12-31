@@ -16,50 +16,58 @@ button:disabled{opacity:.65;cursor:default}button.l{min-height:46px;margin-top:1
 label{display:block;font-weight:700}input{width:100%;min-height:52px;margin-top:8px;padding:0 14px;border:1px solid #D9BFA9;border-radius:12px;background:#FFFDF7;color:#3A2A22;font:500 16px Montserrat,system-ui,sans-serif}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li a{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;min-height:68px;padding:10px 14px;border-radius:18px;border:2px solid #DABB81;background:rgba(9,32,52,.86);color:#FFFDF7;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
 li i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#DABB81;color:#123F4B;font:800 19px Montserrat,Arial}li small{display:block;font-weight:500;font-size:15px;color:#FFE1A0}
-#qr{display:block;width:220px;max-width:100%;margin:16px auto 0;background:#fff;border-radius:12px;padding:10px}
 #msg{font-weight:700;padding:12px 16px;border-radius:14px;background:#FFFDF7;color:#9B2F1E}#msg:empty{display:none}
 :focus-visible{outline:3px solid #E9B949;outline-offset:3px}
 </style></head><body><main>
 <h1 id="tit">Página privada</h1>
 <p id="txt" class="cj" hidden>Un año completo, con el juego, el cofre y tu carta. <b>Sin cobro.</b></p>
-<form id="fcl" class="cj" hidden><label>Clave<input id="cla" type="password" autocomplete="off" required></label><button>Entrar</button></form>
+<form id="fcl" class="cj" hidden><label>Clave<input id="cla" type="password" autocomplete="current-password" required></label><button id="ent">Entrar</button></form>
 <button id="crear" type="button" hidden>Crear un regalo nuevo</button>
 <p id="msg" role="status"></p>
 <section id="mios" hidden><h2>Los que ya hiciste</h2><ul id="lis"></ul></section>
-<button id="cel" class="l" type="button" hidden>Usarlo también en mi celular</button>
-<div id="cqr" class="cj" hidden><b>Apunta con la cámara de tu celular.</b><p>Ábrelo y guárdalo en favoritos. No compartas este código: con él se pueden crear regalos sin pagar.</p><img id="qr" alt="Código para abrir esta página en tu celular"></div>
+<button id="cam" class="l" type="button" hidden>Crear mi clave</button>
+<form id="fnu" class="cj" hidden><label>Escribe tu clave nueva<input id="nu1" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label><p>Mínimo 8 letras o números. Que la recuerdes, pero que nadie la adivine.</p><label style="margin-top:14px">Escríbela otra vez<input id="nu2" type="password" autocomplete="new-password" maxlength="100" required></label><button id="gua">Guardar mi clave</button></form>
+<p id="bien" class="cj" role="status" hidden></p>
 </main>
-<script src="/config.js"></script><script src="/regalar/qr.js"></script>
+<script src="/config.js"></script>
 <script>
-/* Página privada de Camila. Usa la misma clave que Casos Clínicos (acceso-regalo); queda solo en su navegador. */
+/* Página privada de Camila. En su computador entra con la clave de Casos Clínicos (solo se lee); en los demás equipos,
+   con su clave propia: aquí no se guarda la clave, solo un pase que deja de servir cuando ella la cambia. */
 {
-const $=i=>document.getElementById(i),K='refugio-clave-regalos';let mem='';
-const clave=()=>{try{return localStorage.getItem(K)||mem}catch(_){return mem}};
+const $=i=>document.getElementById(i),K='refugio-mis-regalos',C='refugio-clave-regalos';let mem='',sinC=false,buena=false;
+const lee=k=>{try{return localStorage.getItem(k)||''}catch(_){return ''}};
+const pase=()=>mem||lee(K)||(sinC?'':lee(C));
 const guardar=v=>{mem=v;try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(_){}};
-if(top===self&&location.hash.startsWith('#k=')){try{const v=decodeURIComponent(location.hash.slice(3)).trim();if(v)guardar(v)}catch(_){}}
-history.replaceState(null,'',location.pathname);
-const codigo=t=>{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(6,8)};
 const msg=t=>$('msg').textContent=t;
-let buena=false;
-function pintar(){const hay=top===self&&buena&&!!clave();$('fcl').hidden=hay||top!==self;$('crear').hidden=$('cel').hidden=$('txt').hidden=!hay;$('tit').textContent=hay?'Regala un Refugio':'Página privada';document.title=hay?'Mis regalos':'Página privada';if(!hay)$('mios').hidden=$('cqr').hidden=true}
-async function pide(propio){
- const r=await fetch(REFUGIO.url+'/functions/v1/regalo',{method:'POST',headers:{'content-type':'application/json','x-clave':clave()},body:JSON.stringify({propio})}),j=await r.json().catch(()=>({}));
- if(r.status===401&&j.error==='clave'){guardar('');buena=false;pintar();msg('Esa clave no es la correcta. Escríbela de nuevo.');return null}
+function pintar(){const hay=top===self&&buena&&!!pase();$('fcl').hidden=hay||top!==self;$('crear').hidden=$('cam').hidden=$('txt').hidden=!hay;$('tit').textContent=hay?'Regala un Refugio':'Página privada';document.title=hay?'Mis regalos':'Página privada';if(!hay)$('mios').hidden=$('fnu').hidden=$('bien').hidden=true}
+async function pide(b){
+ const r=await fetch(REFUGIO.url+'/functions/v1/regalo',{method:'POST',headers:{'content-type':'application/json','x-clave':b.propio==='entrar'?'':pase()},body:JSON.stringify(b)}),j=await r.json().catch(()=>({}));
+ if(r.status===429){msg('Demasiados intentos. Espera 15 minutos y prueba de nuevo.');return null}
+ if(r.status===401&&j.error==='clave'){
+  if(b.propio==='entrar'){msg('Esa clave no es la correcta. Escríbela de nuevo.');return null}
+  const propio=mem||lee(K);if(propio){guardar('');if(lee(C)&&!sinC)return pide(b)}else sinC=true;
+  buena=false;pintar();msg(propio?'Tu clave cambió. Escribe la nueva.':'');return null}
  if(!r.ok||!j.ok)throw 0;return j}
 const E={pagado:['Sin preparar','Falta el nombre y tu carta','#nombres'],listo:['','Listo, aún no lo abre','#elegir'],activado:['','Ya lo abrió','#gracias']};
 async function lista(){
- if(!clave()||top!==self)return;
- try{const j=await pide('lista');if(!j)return;buena=true;msg('');pintar();
+ try{const j=await pide({propio:'lista'});if(!j)return;buena=true;msg('');pintar();$('cam').textContent=j.conClave?'Cambiar mi clave':'Crear mi clave';
   $('lis').replaceChildren(...j.regalos.map(g=>{const e=E[g.estado]||E.pagado,li=document.createElement('li'),a=document.createElement('a'),i=document.createElement('i'),s=document.createElement('span'),m=document.createElement('small'),f=document.createElement('span');
    a.href='/regalar/?r='+g.llave+e[2];i.textContent=g.estado==='pagado'?'…':'✓';s.textContent=g.nombre?'Para '+g.nombre:e[0]||'Regalo';m.textContent=e[1];f.textContent='›';s.append(m);a.append(i,s,f);li.append(a);return li}));
   $('mios').hidden=!j.regalos.length}
- catch(_){msg('No se pudo cargar tu lista. Revisa tu internet y vuelve a abrir la página.')}}
-$('fcl').onsubmit=e=>{e.preventDefault();const v=$('cla').value.trim();if(!v)return;guardar(v);$('cla').value='';msg('Un momento…');lista()};
+ catch(_){msg('No se pudo abrir. Revisa tu internet y vuelve a cargar la página.')}}
+$('fcl').onsubmit=async e=>{e.preventDefault();const v=$('cla').value,b=$('ent');if(!v||b.disabled)return;b.disabled=true;msg('Un momento…');
+ try{const j=await pide({propio:'entrar',mia:v});if(j){guardar(j.pase);$('cla').value='';await lista()}}catch(_){msg('No se pudo entrar. Revisa tu internet y toca de nuevo.')}b.disabled=false};
+$('cam').onclick=()=>{const v=$('fnu').hidden;$('fnu').hidden=!v;$('bien').hidden=true;msg('');if(v)$('nu1').focus()};
+$('fnu').onsubmit=async e=>{e.preventDefault();const v=$('nu1').value,b=$('gua');if(b.disabled)return;
+ if(v.length<8){msg('Tu clave necesita mínimo 8 letras o números.');return}
+ if(v!==$('nu2').value){msg('Las dos claves no son iguales. Escríbelas de nuevo.');return}
+ b.disabled=true;msg('Un momento…');
+ try{const j=await pide({propio:'clave',nueva:v});if(j){guardar(j.pase);$('nu1').value=$('nu2').value='';$('fnu').hidden=true;msg('');$('cam').textContent='Cambiar mi clave';$('bien').textContent='Listo, tu clave quedó guardada. En tu celular abre esta misma página y escríbela una sola vez.';$('bien').hidden=false}}
+ catch(_){msg('No se pudo guardar. Revisa tu internet y toca de nuevo.')}b.disabled=false};
 $('crear').onclick=async()=>{const b=$('crear');b.disabled=true;b.textContent='Creando tu regalo…';msg('');
- try{const j=await pide('crear');if(j){location.href='/regalar/?r='+j.llave+'#nombres';return}}catch(_){msg('No se pudo crear. Revisa tu internet y toca de nuevo.')}
+ try{const j=await pide({propio:'crear'});if(j){location.href='/regalar/?r='+j.llave+'#nombres';return}}catch(_){msg('No se pudo crear. Revisa tu internet y toca de nuevo.')}
  b.disabled=false;b.textContent='Crear un regalo nuevo'};
 addEventListener('pageshow',e=>{if(e.persisted){$('crear').disabled=false;$('crear').textContent='Crear un regalo nuevo';lista()}});
-$('cel').onclick=()=>{const v=$('cqr').hidden;$('cqr').hidden=!v;if(v){$('qr').src=codigo(location.origin+location.pathname+'#k='+encodeURIComponent(clave()));$('cqr').scrollIntoView({behavior:'smooth',block:'center'})}};
-if(clave()&&top===self){msg('Un momento…');lista()}else pintar();
+if(pase()&&top===self){msg('Un momento…');lista()}else pintar();
 }
 </script></body></html>
